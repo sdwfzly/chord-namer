@@ -1,0 +1,17 @@
+{
+  "name": "chord-namer",
+  "version": "1.0.0",
+  "description": "Chord Namer — realtime chord/scale recognizer with staff notation and MIDI sustain pedal",
+  "private": true,
+  "main": "desktop/main.js",
+  "author": "sdwfzly",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "package:mac": "electron-packager . \"Chord Namer\" --platform=darwin --arch=arm64 --out=release --overwrite --app-bundle-id=com.sdwfzly.chordnamer --app-version=1.0.0 --icon=desktop/build/AppIcon.icns --ignore=\"^/(staff-compare|screenshots|tools|release|node_modules|\\.git|test-chords\\.js|start\\.command|start\\.bat|README\\.md|desktop/build)\" && codesign --force --deep --sign - \"release/Chord Namer-darwin-arm64/Chord Namer.app\""
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "electron": "44.12.1"
+  }
+}

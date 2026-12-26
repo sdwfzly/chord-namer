@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>五线谱渲染方案对比 · VexFlow vs 手写 SVG</title>
+<style>
+  :root {
+    --bg: #f2f2f2;
+    --panel: #ffffff;
+    --line: #d7d7d7;
+    --text: #111111;
+    --muted: #555555;
+    --accent: #3f7fe8;
+    --accent-soft: #dbe8ff;
+    --key-blue: #a9c7f5;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--text); min-height: 100vh; background: var(--bg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Apple Symbols", "Segoe UI Symbol", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 20px 40px; }
+  header h1 { margin: 0; font-size: 24px; letter-spacing: 0.01em; }
+  header p { margin: 8px 0 0; color: var(--muted); font-size: 13.5px; line-height: 1.6; }
+  .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; border: 1px solid var(--line); background: #ffffff; margin-right: 6px; }
+  .pill.a { color: #123a75; border-color: #9fbbeb; background: var(--accent-soft); }
+  .pill.b { color: #333333; border-color: #d4d4d4; background: #f7f7f7; }
+
+  .case-card {
+    margin-top: 18px; border-radius: 14px; padding: 16px 18px 18px;
+    background: var(--panel); border: 1px solid var(--line);
+    box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 6px 16px rgba(0,0,0,.05);
+  }
+  .case-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 14px; margin-bottom: 10px; }
+  .case-title { font-size: 18px; font-weight: 700; }
+  .case-sub { font-size: 12.5px; color: var(--muted); }
+  .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .panel {
+    border-radius: 10px; padding: 10px 12px 8px; min-width: 0;
+    background: #ffffff; border: 1px solid #e0e0e0;
+  }
+  .panel-head { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; font-size: 12.5px; color: var(--muted); }
+  .panel-head .tag { font-weight: 700; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; }
+  .panel-a .tag { color: #123a75; background: var(--accent-soft); border: 1px solid #9fbbeb; }
+  .panel-b .tag { color: #333333; background: #f0f0f0; border: 1px solid #d4d4d4; }
+  .vex-score { overflow: hidden; }
+  .vex-score svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+  /* classic black notation on white */
+  .vex-score .vf-stem, .vex-score .vf-stem path { stroke: #000000 !important; }
+  .vex-score .vf-stavenote > path { stroke: #000000 !important; }
+  .hand-svg { display: block; width: 100%; max-width: 340px; height: auto; margin: 0 auto; }
+  .hand-svg .staff-line { stroke: #000000; stroke-width: 1; }
+  .hand-svg .ledger { stroke: #000000; stroke-width: 1.1; }
+  .hand-svg .clef { fill: #000000; font-family: "Apple Symbols", "Segoe UI Symbol", "Noto Music", "Bravura", serif; user-select: none; }
+  .hand-svg .stem { stroke: #000000; stroke-width: 1.6; stroke-linecap: round; }
+  .hand-svg .notehead { fill: #000000; stroke: #000000; stroke-width: 1.2; }
+  .hand-svg .notehead.bass-note { fill: var(--accent); }
+  .hand-svg .accidental path { fill: none; stroke: #000000; stroke-linecap: round; }
+  .err { color: #c0392b; font-size: 12px; padding: 10px; }
+
+  .summary { margin-top: 22px; border-radius: 14px; padding: 16px 18px; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+  .summary h2 { margin: 0 0 10px; font-size: 16px; }
+  .summary table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .summary th, .summary td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #e5e4e5; vertical-align: top; line-height: 1.5; }
+  .summary th { color: var(--muted); font-weight: 600; white-space: nowrap; }
+  .summary td code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 11.5px; color: #333333; }
+  footer { margin-top: 18px; text-align: center; font-size: 12px; color: #666666; line-height: 1.7; }
+  @media (max-width: 760px) {
+    .wrap { padding: 14px 12px 28px; }
+    header h1 { font-size: 19px; }
+    .compare-grid { grid-template-columns: 1fr; gap: 10px; }
+    .case-card { padding: 12px 10px 12px; border-radius: 12px; }
+    .summary { padding: 12px 10px; border-radius: 12px; }
+    .summary th { white-space: normal; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>五线谱渲染方案对比 · 原型</h1>
+    <p>
+      <span class="pill a">方案 A · VexFlow 5.12.0</span>
+      <span class="pill b">方案 B · 现有手写 SVG（主列 + 错位列 + 共用符干）</span><br>
+      同一组按下的音分别用两套渲染器绘制：大谱表（高音 + 低音谱号）、自动分谱表、二度错位、符干、加线、临时升降号。<strong>老大已拍板选方案 A（VexFlow）</strong>，主页面已接入；本页保留作对比参考，VexFlow 本体已移到 <code>../vendor/vexflow.js</code>。
+    </p>
+  </header>
+
+  <main id="cases"></main>
+
+  <section class="summary">
+    <h2>对比结论（已选定方案 A：VexFlow）</h2>
+    <table>
+      <tbody>
+        <tr><th>包体积</th>
+          <td><strong>A · VexFlow</strong>：本地 vendor <code>vexflow.js</code> 1,433,112 字节（约 1.40 MB，内含 Bravura/Academico 字体数据）；另有 <code>vexflow-core.js</code> 641 KB（字体需另配）。</td>
+          <td><strong>B · 手写 SVG</strong>：主页面 index.html 全部内联约 77.7 KB，其中五线谱相关代码（含 pure 函数与渲染）约 12 KB；无额外文件。</td></tr>
+        <tr><th>离线可用</th>
+          <td>已把 MIT 许可的 <code>vexflow.js</code> 放到主项目 <code>../vendor/vexflow.js</code>，不走 CDN，离线可用；许可文件随附 <code>../vendor/vexflow-LICENSE.txt</code> 与字体许可。</td>
+          <td>本来就是单文件自包含，零依赖、离线可用。</td></tr>
+        <tr><th>视觉效果</th>
+          <td>专业乐谱库：Bravura 音乐字体、谱号/符头/升降号/加线为矢量字形，观感最接近正式出版的乐谱；浅色页面直接使用黑色线条，观感像正式出版乐谱。</td>
+          <td>手绘简化版：谱号使用系统音乐符号字体，符头/升降号为手写 SVG 路径，紧凑干净、与当前浅色 UI 风格一致。</td></tr>
+        <tr><th>二度与符干</th>
+          <td>VexFlow 5.12 内置 <code>displacementColumn</code> 自动处理和弦二度错位，<code>autoStem</code> 自动符干方向，符干/加线/附点等符合记谱规范（可用“C D E”“C E G A”验证）。</td>
+          <td>自写算法：主列 + 仅二度音偏旁 + 单根共用符干，逻辑透明、测试覆盖充分；跨谱表时会把整组和弦画成一根长符干（非标准钢琴写法）。</td></tr>
+        <tr><th>后续维护</th>
+          <td>上游活跃（v5.12.0, MIT）；但升级/自定义需要理解 VexFlow API，且引入第三方依赖与许可文件。</td>
+          <td>全自控、无外部依赖，改样式或交互容易，但复杂乐谱符号（多声部、符尾、连音线等）需自己实现。</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <footer>
+    对比原型目录：<code>staff-compare/</code> · VexFlow 5.12.0 本地 vendor（MIT License，见 <code>../vendor/vexflow-LICENSE.txt</code>）· 主页面已采用方案 A · 手写版本快照自 index.html v1.4.x
+  </footer>
+</div>
+
+<script src="../vendor/vexflow.js"></script>
+<script src="hand-staff.js"></script>
+<script src="compare.js"></script>
+</body>
+</html>

@@ -1,0 +1,2033 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Chord Namer · 实时和弦识别</title>
+<style>
+  :root {
+    --bg: #f2f2f2;
+    --panel: #ffffff;
+    --panel-2: #f7f7f7;
+    --toolbar: #f0f0f0;
+    --line: #d7d7d7;
+    --line-soft: #e5e4e5;
+    --text: #111111;
+    --muted: #555555;
+    --muted-2: #6b6b6b;
+    --accent: #3f7fe8;
+    --accent-soft: #dbe8ff;
+    --accent-border: #9fbbeb;
+    --key-blue: #a9c7f5;
+    --key-blue-border: #6f96d8;
+    --ok: #2e9d63;
+    --danger: #c0392b;
+    --warn: #b26a00;
+    --radius: 14px;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 6px 16px rgba(0, 0, 0, 0.06);
+  }
+  * { box-sizing: border-box; }
+  html, body { min-height: 100%; }
+  body {
+    margin: 0;
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Apple Symbols", "Segoe UI Symbol", sans-serif;
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+  button, select, input { font: inherit; color: inherit; }
+  button:focus-visible, select:focus-visible, input:focus-visible, .key:focus-visible {
+    outline: 2px solid #7aa7f0; outline-offset: 2px;
+  }
+  .app { max-width: 1180px; margin: 0 auto; padding: 22px 20px 36px; }
+
+  /* ---------- header ---------- */
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .logo {
+    width: 46px; height: 46px; border-radius: 11px; flex: none;
+    display: grid; place-items: center;
+    background: #90b3f2;
+  }
+  .brand h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: 0.01em; color: #111; }
+  .topbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .btn {
+    appearance: none; border: 1px solid #c9c9c9; background: #ffffff;
+    color: var(--text); border-radius: 8px; padding: 8px 14px; cursor: pointer;
+    transition: background 0.12s ease, border-color 0.12s ease;
+    font-size: 14px; white-space: nowrap;
+  }
+  .btn:hover { background: #f5f5f5; border-color: #b8b8b8; }
+  .btn:active { background: var(--accent-soft); border-color: var(--accent-border); }
+  .btn.primary { background: var(--accent); border-color: #3a74d6; color: #ffffff; font-weight: 600; }
+  .btn.primary:hover { background: #356fda; border-color: #3066cc; }
+  .btn.primary.connected { background: var(--ok); border-color: #288a57; }
+  .btn.primary.connected:hover { background: #288a57; }
+  .btn.small { padding: 6px 11px; font-size: 13px; border-radius: 7px; }
+  .btn.ghost.active { border-color: var(--accent-border); color: #123a75; background: var(--accent-soft); }
+  .select {
+    background: #ffffff; border: 1px solid #c9c9c9; border-radius: 8px;
+    padding: 7px 10px; font-size: 13.5px; max-width: 220px; color: var(--text);
+  }
+
+  /* ---------- midi status ---------- */
+  .midi-status {
+    margin-top: 12px; display: none; align-items: center; gap: 9px; flex-wrap: wrap;
+    font-size: 13px; color: var(--muted); min-height: 20px;
+  }
+  .midi-status.show { display: flex; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #aaaaaa; flex: none; }
+  .dot.on { background: var(--ok); }
+  .dot.warn { background: #e08a00; }
+
+  /* ---------- hero card: chord + grand staff on one row ---------- */
+  .hero-card {
+    margin-top: 14px; border-radius: var(--radius); padding: 20px 24px 20px;
+    background: var(--panel);
+    border: 1px solid var(--line); box-shadow: var(--shadow); position: relative; overflow: hidden;
+    display: grid; grid-template-columns: minmax(200px, 25%) minmax(0, 1fr);
+    gap: 16px 26px; align-items: center;
+  }
+  .hero-staff { position: relative; z-index: 1; min-width: 0; }
+  .hero-info { position: relative; z-index: 1; min-width: 0; }
+  .chord-name {
+    margin: 4px 0 4px; font-size: clamp(36px, 11vw, 118px); line-height: 1.04; font-weight: 800;
+    letter-spacing: -0.025em; white-space: nowrap; max-width: 100%;
+    color: #000000; -webkit-text-fill-color: #000000;
+    min-height: 1.06em; position: relative; z-index: 1;
+  }
+  /* root + quality + extensions share one baseline and one font size (standard chord symbol style) */
+  .chord-name .cn-root { font-size: 1em; }
+  .chord-name .cn-quality {
+    font-size: 1em; vertical-align: baseline;
+    font-weight: inherit; letter-spacing: inherit;
+  }
+  /* only accidental alterations (b9/#9/#11/b13/b5/#5 ...) and (no5) notes go small superscript */
+  .chord-name .cn-tensions {
+    font-size: 0.6em; vertical-align: super; margin-left: 0.02em;
+    font-weight: 700; letter-spacing: 0;
+  }
+  .chord-name .cn-bass {
+    font-size: 1em; vertical-align: baseline;
+    font-weight: inherit; letter-spacing: inherit;
+  }
+  .chord-detail { min-height: 22px; font-size: 14px; color: var(--muted); position: relative; z-index: 1; }
+  .hero-card.is-empty .notes-row { visibility: hidden; }
+  .chord-detail strong { color: #111; font-weight: 600; }
+  .alts { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 30px; position: relative; z-index: 1; }
+  .alts-label { font-size: 12.5px; color: #666666; }
+  .alt-chip {
+    font-size: 13.5px; padding: 5px 11px; border-radius: 999px;
+    background: #f7f7f7; border: 1px solid #d4d4d4; color: #222222;
+  }
+  .alt-chip.scale {
+    background: #eef4ff; border-color: #b9cff2; color: #123a75;
+  }
+  .notes-row { margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 28px; }
+  .notes-label { font-size: 12.5px; color: #666666; margin-right: 2px; }
+  .note-chip {
+    font-size: 13px; padding: 4px 10px; border-radius: 7px; min-width: 38px; text-align: center;
+    background: #e4efff; border: 1px solid #b3cbf0; color: #0b2a5b;
+    font-variant-numeric: tabular-nums;
+  }
+  .note-chip.bass { background: var(--key-blue); border-color: var(--key-blue-border); color: #08224f; font-weight: 700; }
+
+  /* ---------- keyboard card ---------- */
+  .kb-card {
+    margin-top: 18px; border-radius: var(--radius); padding: 16px 18px 18px;
+    background: var(--panel);
+    border: 1px solid var(--line); box-shadow: var(--shadow);
+  }
+  .kb-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-bottom: 12px; }
+  .check { display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; color: #222222; cursor: pointer; user-select: none; }
+  .check input { width: 16px; height: 16px; accent-color: var(--accent); }
+  .spacer { flex: 1 1 auto; }
+  .piano-scroll { overflow-x: auto; padding: 4px 2px 10px; scrollbar-width: thin; background: #ffffff; }
+  .piano {
+    position: relative; display: flex; height: 186px; min-width: 840px;
+    user-select: none; -webkit-user-select: none; touch-action: manipulation;
+    border-radius: 6px;
+  }
+  .key { cursor: pointer; }
+  .key.white {
+    flex: 1 1 0; position: relative; display: flex; align-items: flex-end; justify-content: center;
+    padding-bottom: 9px; font-size: 11px; color: #444444; font-weight: 600;
+    background: #ffffff;
+    border: 1px solid #b9b9b9; border-top: 0; border-radius: 0 0 6px 6px;
+    box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.06);
+    transition: background 0.08s ease;
+  }
+  .key.white:hover { background: #f4f8ff; }
+  .key.white.down {
+    background: var(--key-blue);
+    color: #0b2a5b; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.14);
+  }
+  .key.black {
+    position: absolute; top: 0; height: 61%; z-index: 3;
+    background: #222222;
+    border: 1px solid #000000; border-top: 0; border-radius: 0 0 5px 5px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+    transform: translateX(-50%);
+    transition: background 0.08s ease;
+  }
+  .key.black:hover { background: #333333; }
+  .key.black.down {
+    background: #4a86e8;
+    box-shadow: none;
+  }
+  .key.white .oct { font-size: 9px; opacity: 0.55; margin-left: 1px; }
+
+  /* ---------- grand staff (VexFlow 5.12.0, local vendor) ---------- */
+  .staff-scroll { overflow: hidden; padding: 0; }
+  .staff-box { width: 100%; max-width: 340px; margin: 0 auto; }
+  .staff-box svg { display: block; width: 100% !important; height: auto !important; max-width: 100%; margin: 0 auto; }
+  /* VexFlow hardcodes black for stems and #444 for ledger lines; keep classic black notation */
+  .staff-box .vf-stem, .staff-box .vf-stem path { stroke: #000000 !important; }
+  .staff-box .vf-stavenote > path { stroke: #000000 !important; }
+  .staff-error { font-size: 12px; color: var(--danger); padding: 8px 0; }
+
+  @media (max-width: 640px) {
+    .app { padding: 14px 12px 26px; }
+    .brand h1 { font-size: 17px; }
+    .logo { width: 40px; height: 40px; border-radius: 10px; }
+    .logo svg { width: 22px; height: 22px; }
+    .topbar { width: 100%; gap: 8px; }
+    .topbar .btn { padding: 8px 12px; font-size: 13px; }
+    .select { max-width: 100%; flex: 1 1 120px; }
+    .hero-card { grid-template-columns: 1fr; padding: 16px 16px 14px; gap: 8px; border-radius: 12px; }
+    .hero-info { order: -1; }
+    .chord-name { margin-top: 2px; }
+    .chord-detail { font-size: 13px; }
+    .staff-box { max-width: 380px; }
+    .kb-card { padding: 12px 10px 12px; border-radius: 12px; }
+    .piano { height: 142px; min-width: 760px; }
+    .key.white { font-size: 10px; padding-bottom: 7px; }
+    .spacer { flex-basis: 100%; height: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 18V5l10-2v13"/>
+          <circle cx="6.5" cy="18" r="2.6" fill="#ffffff" stroke="none"/>
+          <circle cx="16.5" cy="16" r="2.6" fill="#ffffff" stroke="none"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Chord Namer</h1>
+      </div>
+    </div>
+    <div class="topbar">
+      <button id="midiBtn" class="btn primary" type="button">连接 MIDI 键盘</button>
+      <select id="midiSelect" class="select" aria-label="MIDI 输入设备" hidden></select>
+    </div>
+  </header>
+
+  <div id="midiStatus" class="midi-status" aria-live="polite">
+    <span id="midiDot" class="dot"></span>
+    <span id="midiText"></span>
+  </div>
+
+  <main>
+    <section class="hero-card" aria-live="polite">
+      <div class="hero-staff" aria-label="五线谱">
+        <div class="staff-scroll">
+          <div id="staff" class="staff-box" role="img" aria-label="空五线谱" data-testid="staff"></div>
+        </div>
+      </div>
+      <div class="hero-info">
+        <div id="chordName" class="chord-name" data-testid="chord-name"></div>
+        <div id="chordDetail" class="chord-detail" data-testid="chord-detail"></div>
+        <div id="chordAlts" class="alts" data-testid="chord-alts"></div>
+        <div class="notes-row">
+          <span class="notes-label">按下的音</span>
+          <span id="notesList" class="notes-list" data-testid="notes-list" style="display:flex;flex-wrap:wrap;gap:6px;"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="kb-card">
+      <div class="kb-toolbar">
+        <label class="check"><input type="checkbox" id="chordMode"> 多选模式</label>
+        <label class="check"><input type="checkbox" id="showNo5" checked> 显示 no5</label>
+        <span class="spacer"></span>
+        <button id="clearBtn" class="btn small" type="button">清空</button>
+        <button id="demoBtn" class="btn small" type="button">演示和弦</button>
+      </div>
+      <div class="piano-scroll">
+        <div id="piano" class="piano" data-testid="piano" aria-label="屏幕钢琴键盘"></div>
+      </div>
+    </section>
+
+  </main>
+
+
+</div>
+
+<script id="chord-core">
+/* Chord recognition core (zero dependencies). Works in browser and Node. */
+(function (global) {
+  'use strict';
+
+  var NOTE_NAMES_SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  var NOTE_NAMES_FLAT = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+  // Industry-style default for neutral chords: C# / Eb / F# / Ab / Bb
+  var NOTE_NAMES_AUTO = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+  var LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+  var LETTER_PC = [0, 2, 4, 5, 7, 9, 11];
+  var PC_BY_NAME = {
+    C: 0, 'B#': 0,
+    'C#': 1, Db: 1,
+    D: 2,
+    'D#': 3, Eb: 3,
+    E: 4, Fb: 4,
+    F: 5, 'E#': 5,
+    'F#': 6, Gb: 6,
+    G: 7,
+    'G#': 8, Ab: 8,
+    A: 9,
+    'A#': 10, Bb: 10,
+    B: 11, Cb: 11
+  };
+
+  var INTERVAL_NAMES_CN = {
+    0: '纯一度', 1: '小二度', 2: '大二度', 3: '小三度', 4: '大三度',
+    5: '纯四度', 6: '三全音', 7: '纯五度', 8: '小六度', 9: '大六度',
+    10: '小七度', 11: '大七度', 12: '纯八度'
+  };
+
+  var EXTRA_PENALTY = 6;
+  var INVERSION_PENALTY = 4;
+
+  // intervals are semitones above the root, folded into one octave (0..11).
+  // score: base priority. essential: intervals that define the quality.
+  // omit: custom penalty when an interval is missing (lower = very common omission).
+  // aliases: alternative quality spellings for the "也可看作" list.
+  var TEMPLATES = [
+    // ---- triads ----
+    { display: '', intervals: [0, 4, 7], score: 100, essential: [0, 4] },
+    { display: 'm', intervals: [0, 3, 7], score: 100, essential: [0, 3] },
+    { display: 'dim', aliases: ['°'], intervals: [0, 3, 6], score: 92, essential: [0, 3] },
+    { display: 'aug', aliases: ['+'], intervals: [0, 4, 8], score: 92, essential: [0, 4] },
+    { display: 'sus2', intervals: [0, 2, 7], score: 90, essential: [0, 2] },
+    { display: 'sus4', intervals: [0, 5, 7], score: 92, essential: [0, 5] },
+    { display: '5', intervals: [0, 7], score: 55, essential: [0, 7] },
+
+    // ---- sixths ----
+    { display: '6', intervals: [0, 4, 7, 9], score: 97, essential: [0, 4] },
+    { display: 'm6', intervals: [0, 3, 7, 9], score: 97, essential: [0, 3] },
+    { display: '6/9', aliases: ['69'], intervals: [0, 4, 7, 9, 2], score: 96, essential: [0, 4], omit: { 9: 3.0 } },
+    { display: 'm6/9', intervals: [0, 3, 7, 9, 2], score: 96, essential: [0, 3], omit: { 9: 3.0 } },
+
+    // ---- sevenths ----
+    { display: '7', intervals: [0, 4, 7, 10], score: 100, essential: [0, 4] },
+    { display: 'maj7', aliases: ['Δ7', 'M7'], intervals: [0, 4, 7, 11], score: 100, essential: [0, 4] },
+    { display: 'm7', intervals: [0, 3, 7, 10], score: 100, essential: [0, 3] },
+    { display: 'mM7', aliases: ['m(maj7)'], intervals: [0, 3, 7, 11], score: 97, essential: [0, 3] },
+    { display: 'dim7', aliases: ['°7'], intervals: [0, 3, 6, 9], score: 96, essential: [0, 3] },
+    { display: 'm7b5', aliases: ['ø7'], intervals: [0, 3, 6, 10], score: 96, essential: [0, 3] },
+    { display: 'aug7', aliases: ['7#5'], intervals: [0, 4, 8, 10], score: 96, essential: [0, 4] },
+    { display: '7b5', intervals: [0, 4, 6, 10], score: 96, essential: [0, 4] },
+    { display: 'maj7#5', intervals: [0, 4, 8, 11], score: 94, essential: [0, 4] },
+    { display: '7sus4', intervals: [0, 5, 7, 10], score: 94, essential: [0, 5] },
+    { display: 'dimM7', intervals: [0, 3, 6, 11], score: 90, essential: [0, 3] },
+
+    // ---- ninths & altered dominants ----
+    { display: '9', intervals: [0, 4, 7, 10, 2], score: 100, essential: [0, 4] },
+    { display: 'maj9', aliases: ['Δ9', 'M9'], intervals: [0, 4, 7, 11, 2], score: 100, essential: [0, 4] },
+    { display: 'm9', intervals: [0, 3, 7, 10, 2], score: 100, essential: [0, 3] },
+    { display: 'mM9', intervals: [0, 3, 7, 11, 2], score: 95, essential: [0, 3] },
+    { display: '7b9', intervals: [0, 4, 7, 10, 1], score: 98, essential: [0, 4] },
+    { display: '7#9', intervals: [0, 4, 7, 10, 3], score: 98, essential: [0, 4] },
+    { display: '7#11', intervals: [0, 4, 7, 10, 6], score: 96, essential: [0, 4] },
+    { display: '7b5b9', intervals: [0, 4, 6, 10, 1], score: 94, essential: [0, 4] },
+    { display: '7b9#11', intervals: [0, 4, 7, 10, 1, 6], score: 94, essential: [0, 4] },
+    { display: '7b9b13', intervals: [0, 4, 7, 10, 1, 8], score: 94, essential: [0, 4] },
+    { display: '7#9b13', intervals: [0, 4, 7, 10, 3, 8], score: 94, essential: [0, 4] },
+    { display: '7b13', intervals: [0, 4, 7, 10, 8], score: 95, essential: [0, 4], omit: { 7: 2.5 } },
+    { display: '7#5b9', intervals: [0, 4, 8, 10, 1], score: 94, essential: [0, 4] },
+    { display: '7#5#9', intervals: [0, 4, 8, 10, 3], score: 94, essential: [0, 4] },
+    { display: '7b5#9', intervals: [0, 4, 6, 10, 3], score: 94, essential: [0, 4] },
+    { display: '7#9#11', intervals: [0, 4, 7, 10, 3, 6], score: 94, essential: [0, 4] },
+    { display: '9#11', intervals: [0, 4, 7, 10, 2, 6], score: 97, essential: [0, 4] },
+    { display: '9sus4', intervals: [0, 5, 7, 10, 2], score: 95, essential: [0, 5] },
+    { display: 'add9', intervals: [0, 4, 7, 2], score: 96, essential: [0, 4] },
+    { display: 'madd9', intervals: [0, 3, 7, 2], score: 96, essential: [0, 3] },
+    { display: 'maj7#11', intervals: [0, 4, 7, 11, 6], score: 96, essential: [0, 4] },
+    { display: 'maj9#11', intervals: [0, 4, 7, 11, 2, 6], score: 97, essential: [0, 4] },
+
+    // ---- eleventh chords ----
+    { display: '11', intervals: [0, 4, 7, 10, 2, 5], score: 98, essential: [0, 4], omit: { 2: 2.0 } },
+    { display: 'm11', intervals: [0, 3, 7, 10, 2, 5], score: 98, essential: [0, 3], omit: { 2: 2.0 } },
+    { display: 'maj11', aliases: ['Δ11', 'M11'], intervals: [0, 4, 7, 11, 2, 5], score: 98, essential: [0, 4], omit: { 2: 2.0 } },
+    { display: 'mM11', intervals: [0, 3, 7, 11, 2, 5], score: 94, essential: [0, 3], omit: { 2: 2.0 } },
+    { display: '7add11', intervals: [0, 4, 7, 10, 5], score: 93, essential: [0, 4] },
+    { display: 'm7add11', intervals: [0, 3, 7, 10, 5], score: 93, essential: [0, 3] },
+    { display: 'maj7add11', intervals: [0, 4, 7, 11, 5], score: 93, essential: [0, 4] },
+    { display: 'add11', intervals: [0, 4, 7, 5], score: 96, essential: [0, 4] },
+    { display: 'madd11', intervals: [0, 3, 7, 5], score: 96, essential: [0, 3] },
+    { display: 'add#11', intervals: [0, 4, 7, 6], score: 97, essential: [0, 4] },
+
+    // ---- thirteenth chords ----
+    { display: '13', intervals: [0, 4, 7, 10, 2, 5, 9], score: 100, essential: [0, 4], omit: { 5: 0.6, 2: 1.2 } },
+    { display: 'maj13', aliases: ['Δ13', 'M13'], intervals: [0, 4, 7, 11, 2, 5, 9], score: 100, essential: [0, 4], omit: { 5: 0.6, 2: 1.2 } },
+    { display: 'm13', intervals: [0, 3, 7, 10, 2, 5, 9], score: 100, essential: [0, 3], omit: { 5: 0.6, 2: 1.2 } },
+    { display: '13sus4', intervals: [0, 5, 7, 10, 2, 9], score: 96, essential: [0, 5], omit: { 2: 1.0 } }
+  ];
+
+  // Scale library for the "也可看作" list. Exact pitch-class set match only (no octave/order).
+  // name: Chinese display name appended after "<root> "; family: 'diatonic' enables relative-mode aliases.
+  var SCALE_TEMPLATES = [
+    // Church modes (7-note diatonic) — Chinese + English names
+    { id: 'ionian', name: '伊奥尼亚 Ionian', intervals: [0, 2, 4, 5, 7, 9, 11], family: 'diatonic' },
+    { id: 'dorian', name: '多利亚 Dorian', intervals: [0, 2, 3, 5, 7, 9, 10], family: 'diatonic' },
+    { id: 'phrygian', name: '弗里吉亚 Phrygian', intervals: [0, 1, 3, 5, 7, 8, 10], family: 'diatonic' },
+    { id: 'lydian', name: '利底亚 Lydian', intervals: [0, 2, 4, 6, 7, 9, 11], family: 'diatonic' },
+    { id: 'mixolydian', name: '混合利底亚 Mixolydian', intervals: [0, 2, 4, 5, 7, 9, 10], family: 'diatonic' },
+    { id: 'aeolian', name: '爱奥利亚 Aeolian', intervals: [0, 2, 3, 5, 7, 8, 10], family: 'diatonic' },
+    { id: 'locrian', name: '洛克里亚 Locrian', intervals: [0, 1, 3, 5, 6, 8, 10], family: 'diatonic' },
+    // Melodic minor family (7 jazz modes)
+    { id: 'melodic_minor', name: '旋律小调', intervals: [0, 2, 3, 5, 7, 9, 11], family: 'melodic_minor' },
+    { id: 'dorian_b2', name: 'Dorian b2', intervals: [0, 1, 3, 5, 7, 9, 10], family: 'melodic_minor' },
+    { id: 'lydian_augmented', name: 'Lydian augmented', intervals: [0, 2, 4, 6, 8, 9, 11], family: 'melodic_minor' },
+    { id: 'lydian_dominant', name: 'Lydian dominant（利底亚属）', intervals: [0, 2, 4, 6, 7, 9, 10], family: 'melodic_minor' },
+    { id: 'mixolydian_b6', name: 'Mixolydian b6', intervals: [0, 2, 4, 5, 7, 8, 10], family: 'melodic_minor' },
+    { id: 'locrian_nat2', name: 'Locrian ♮2', intervals: [0, 2, 3, 5, 6, 8, 10], family: 'melodic_minor' },
+    { id: 'alt', name: 'Alt 变化音阶', intervals: [0, 1, 3, 4, 6, 8, 10], family: 'melodic_minor' },
+    // Harmonic minor family
+    { id: 'harmonic_minor', name: '和声小调', intervals: [0, 2, 3, 5, 7, 8, 11], family: 'harmonic_minor' },
+    { id: 'phrygian_dominant', name: '弗里吉亚属 Phrygian dominant', intervals: [0, 1, 4, 5, 7, 8, 10], family: 'harmonic_minor' },
+    // Harmonic major & bebop (common jazz extras)
+    { id: 'harmonic_major', name: '和声大调', intervals: [0, 2, 4, 5, 7, 8, 11] },
+    { id: 'bebop_dominant', name: 'Bebop dominant', intervals: [0, 2, 4, 5, 7, 9, 10, 11] },
+    { id: 'bebop_major', name: 'Bebop major', intervals: [0, 2, 4, 5, 7, 8, 9, 11] },
+    // 5-note pentatonic
+    { id: 'major_pentatonic', name: '大调五声音阶', intervals: [0, 2, 4, 7, 9], family: 'pentatonic' },
+    { id: 'minor_pentatonic', name: '小调五声音阶', intervals: [0, 3, 5, 7, 10], family: 'pentatonic' },
+    // 6-note blues
+    { id: 'minor_blues', name: '小调布鲁斯音阶', intervals: [0, 3, 5, 6, 7, 10], family: 'blues' },
+    { id: 'major_blues', name: '大调布鲁斯音阶', intervals: [0, 2, 3, 4, 7, 9], family: 'blues' },
+    // Symmetric scales
+    { id: 'whole_tone', name: '全音音阶', intervals: [0, 2, 4, 6, 8, 10], symmetric: true },
+    { id: 'dim_hw', name: '减音阶（半-全）', intervals: [0, 1, 3, 4, 6, 7, 9, 10], symmetric: true },
+    { id: 'dim_wh', name: '减音阶（全-半）', intervals: [0, 2, 3, 5, 6, 8, 9, 11], symmetric: true },
+    { id: 'chromatic', name: '半音阶', intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], symmetric: true }
+  ];
+
+  function pcOf(midi) {
+    return ((midi % 12) + 12) % 12;
+  }
+
+  function noteName(pc, spelling) {
+    var names;
+    if (spelling === 'sharp') names = NOTE_NAMES_SHARP;
+    else if (spelling === 'flat') names = NOTE_NAMES_FLAT;
+    else names = NOTE_NAMES_AUTO;
+    return names[((pc % 12) + 12) % 12];
+  }
+
+  function noteNameFromMidi(midi, spelling) {
+    return noteName(pcOf(midi), spelling) + (Math.floor(midi / 12) - 1);
+  }
+
+  function parseNoteName(str) {
+    if (typeof str === 'number') return str;
+    var s = String(str).trim();
+    var m = /^([A-Ga-g])([#b♯♭]?)(-?\d+)?$/.exec(s);
+    if (!m) return null;
+    var letter = m[1].toUpperCase();
+    var acc = m[2];
+    if (acc === '♯') acc = '#';
+    if (acc === '♭') acc = 'b';
+    var pc = PC_BY_NAME[letter + acc];
+    if (pc === undefined) return null;
+    if (m[3] !== undefined) {
+      var oct = parseInt(m[3], 10);
+      return (oct + 1) * 12 + pc;
+    }
+    // no octave given: return pitch class encoded as number <= 11 (caller decides octave)
+    return pc;
+  }
+
+  function getFifthInterval(tpl) {
+    if (tpl.intervals.indexOf(7) !== -1) return 7;
+    if (tpl.intervals.indexOf(8) !== -1) return 8;
+    if (tpl.intervals.indexOf(6) !== -1) return 6;
+    return -1;
+  }
+
+  function missingCost(tpl, iv) {
+    if (tpl.omit && tpl.omit[iv] !== undefined) return tpl.omit[iv];
+    if (iv === 0) return Infinity;
+    if (tpl.essential && tpl.essential.indexOf(iv) !== -1) return 9;
+    var fifthIv = getFifthInterval(tpl);
+    if (iv === fifthIv && iv !== -1) {
+      return tpl.intervals.length >= 4 ? 1.5 : 3;
+    }
+    if (iv === 10 || iv === 11) return 5;
+    return 3.5;
+  }
+
+  function inversionLabel(rootPc, bassPc, tpl) {
+    if (bassPc === rootPc) return { inverted: false, text: '' };
+    var rel = (bassPc - rootPc + 12) % 12;
+    if (tpl.intervals.indexOf(rel) === -1) {
+      return { inverted: true, text: '斜线和弦（低音 ' + noteName(bassPc, 'auto') + ' 不是和弦音）' };
+    }
+    var order = tpl.intervals.slice().sort(function (a, b) { return a - b; });
+    var idx = order.indexOf(rel);
+    var cn = ['', '第一转位', '第二转位', '第三转位', '第四转位', '第五转位'];
+    return { inverted: true, text: cn[idx] || '转位' };
+  }
+
+  /* ---------------- note spelling ---------------- */
+
+  function parseRootName(name) {
+    var letter = name.charAt(0);
+    var acc = 0;
+    for (var i = 1; i < name.length; i++) {
+      if (name.charAt(i) === '#') acc++;
+      else if (name.charAt(i) === 'b') acc--;
+    }
+    var idx = LETTERS.indexOf(letter);
+    if (idx === -1) idx = 0;
+    return { letterIdx: idx, acc: acc };
+  }
+
+  // Returns { degree, semis } describing how an interval is spelled as a scale degree.
+  function intervalRole(iv, quality) {
+    var q = quality || '';
+    var hasSharp9 = q.indexOf('#9') !== -1;
+    var hasSharp11 = q.indexOf('#11') !== -1;
+    var hasFlat13 = q.indexOf('b13') !== -1;
+    var isDim = q.indexOf('dim') === 0;
+    switch (iv) {
+      case 0: return { degree: 0, semis: 0 };
+      case 1: return { degree: 1, semis: 1 };   // b9
+      case 2: return { degree: 1, semis: 2 };   // 9
+      case 3: return hasSharp9 ? { degree: 1, semis: 3 } : { degree: 2, semis: 3 }; // #9 vs b3
+      case 4: return { degree: 2, semis: 4 };   // 3
+      case 5: return { degree: 3, semis: 5 };   // 11
+      case 6: return hasSharp11 ? { degree: 3, semis: 6 } : { degree: 4, semis: 6 }; // #11 vs b5
+      case 7: return { degree: 4, semis: 7 };   // 5
+      case 8: return hasFlat13 ? { degree: 5, semis: 8 } : { degree: 4, semis: 8 }; // b13 vs #5
+      case 9: return isDim ? { degree: 6, semis: 9 } : { degree: 5, semis: 9 };     // dim7 vs 6/13
+      case 10: return { degree: 6, semis: 10 }; // minor 7th (written as 7 in chord names)
+      case 11: return { degree: 6, semis: 11 }; // maj7
+    }
+    return null;
+  }
+
+  /**
+   * Spell one sounding pitch class as a chord tone (interval-aware).
+   * pc: pitch class to spell; rootPc: root pitch class; rootName: spelled root (e.g. "Bb", "C#");
+   * quality: chord quality string (e.g. "7#9", "m7b5"); fallbackSpelling: 'auto' | 'sharp' | 'flat'.
+   * Returns { name, acc }.
+   */
+  function spellChordTone(pc, rootPc, rootName, quality, fallbackSpelling) {
+    var fb = fallbackSpelling || 'auto';
+    var iv = ((pc - rootPc) % 12 + 12) % 12;
+    var role = intervalRole(iv, quality);
+    if (role) {
+      var r = parseRootName(rootName);
+      var letterIdx = (r.letterIdx + role.degree) % 7;
+      var naturalPc = LETTER_PC[letterIdx];
+      var targetPc = (rootPc + iv) % 12;
+      var diff = targetPc - naturalPc;
+      while (diff > 6) diff -= 12;
+      while (diff < -6) diff += 12;
+      if (Math.abs(diff) <= 1) {
+        return { name: LETTERS[letterIdx] + (diff === 1 ? '#' : diff === -1 ? 'b' : ''), acc: diff };
+      }
+    }
+    var fallback = noteName(pc, fb);
+    return { name: fallback, acc: fallback.length > 1 ? (fallback.charAt(1) === '#' ? 1 : -1) : 0 };
+  }
+
+  function spellOctave(midi, acc) {
+    return Math.floor((midi - (acc || 0)) / 12) - 1;
+  }
+
+  /* ---------------- scoring helpers ---------------- */
+
+  function isAltDominant(intervals) {
+    if (intervals.indexOf(4) === -1 || intervals.indexOf(10) === -1) return false;
+    var has = function (iv) { return intervals.indexOf(iv) !== -1; };
+    var altered = 0;
+    if (has(1)) altered++; // b9
+    if (has(3)) altered++; // #9
+    if (has(6)) altered++; // b5 / #11
+    if (has(8)) altered++; // #5 / b13
+    if (altered >= 2) return true;
+    // plain 7#9 is commonly treated as an alt dominant too
+    if (has(3) && !has(2)) return true;
+    return false;
+  }
+
+  // Root spelling: auto always uses the common-root map (C#, Eb, F#, Ab, Bb),
+  // regardless of the alteration type (so Bb7#9 stays Bb7#9, C#7#9 stays C#7#9).
+  function rootSpellingFor(requested) {
+    return (requested === 'sharp' || requested === 'flat') ? requested : 'auto';
+  }
+
+  // Spelling class for piano key labels / fallback note names:
+  // manual choice wins; otherwise follow the spelled root, then alteration type.
+  function pickDisplaySpelling(tpl, requested, rootName) {
+    if (requested === 'sharp' || requested === 'flat') return requested;
+    if (rootName.indexOf('b') !== -1) return 'flat';
+    if (rootName.indexOf('#') !== -1) return 'sharp';
+    var q = tpl.display || '';
+    if (/#(5|9|11)/.test(q)) return 'sharp';
+    if (/b(5|9|13)/.test(q) && q !== 'm7b5') return 'flat';
+    return 'auto';
+  }
+
+  function compareResults(a, b) {
+    if (b.score !== a.score) return b.score - a.score;
+    if (a.rootPosition !== b.rootPosition) return a.rootPosition ? -1 : 1;
+    if (a.intervals.length !== b.intervals.length) return a.intervals.length - b.intervals.length;
+    if (a.templateScore !== b.templateScore) return b.templateScore - a.templateScore;
+    return a.name.localeCompare(b.name);
+  }
+
+  function makeResult(rootPc, bassPc, tpl, score, missing, extra, opts) {
+    var requested = opts.spelling || 'auto';
+    var rootSpelling = rootSpellingFor(requested);
+    var rootName = noteName(rootPc, rootSpelling);
+    var bassName = noteName(bassPc, rootSpelling);
+    var spellingUsed = pickDisplaySpelling(tpl, requested, rootName);
+    var inv = inversionLabel(rootPc, bassPc, tpl);
+    var suffix = '';
+    var fifthIv = getFifthInterval(tpl);
+    if (opts.showNo5 !== false && tpl.intervals.length >= 4 && fifthIv !== -1 && missing.indexOf(fifthIv) !== -1) {
+      suffix += '(no5)';
+    }
+    if (tpl.essential) {
+      for (var i = 0; i < tpl.essential.length; i++) {
+        var e = tpl.essential[i];
+        if (e !== 0 && missing.indexOf(e) !== -1) {
+          suffix += (e === 3 || e === 4) ? '(no3)' : '(no' + e + ')';
+        }
+      }
+    }
+    var slash = (inv.inverted && bassPc !== rootPc) ? '/' + bassName : '';
+    var name = rootName + tpl.display + suffix + slash;
+
+    var aliases = [];
+    var seenAlias = {};
+    function addAlias(a) {
+      if (!a || a === name || seenAlias[a]) return;
+      seenAlias[a] = true;
+      aliases.push(a);
+    }
+    if (tpl.aliases) {
+      for (var ai = 0; ai < tpl.aliases.length; ai++) {
+        addAlias(rootName + tpl.aliases[ai] + suffix + slash);
+      }
+    }
+    if (isAltDominant(tpl.intervals)) {
+      addAlias(rootName + '7alt' + slash);
+    }
+
+    return {
+      name: name,
+      rootName: rootName,
+      rootPc: rootPc,
+      bassName: bassName,
+      bassPc: bassPc,
+      quality: tpl.display + suffix,
+      baseQuality: tpl.display,
+      intervals: tpl.intervals,
+      missing: missing,
+      extra: extra,
+      inverted: inv.inverted,
+      inversionText: inv.text,
+      rootPosition: !inv.inverted,
+      score: Math.round(score * 100) / 100,
+      templateScore: tpl.score,
+      spellingUsed: spellingUsed,
+      mode: requested,
+      aliases: aliases
+    };
+  }
+
+  function twoNoteResult(pcs, bassPc, spellingUsed) {
+    var other = pcs[0] === bassPc ? pcs[1] : pcs[0];
+    var rel = (other - bassPc + 12) % 12;
+    var rn = noteName(bassPc, spellingUsed);
+    var on = noteName(other, spellingUsed);
+    var ivName = INTERVAL_NAMES_CN[rel] || (rel + ' 半音');
+    var main, detail;
+    if (rel === 7) {
+      main = rn + '5';
+      detail = '强力和弦（' + rn + ' + ' + on + '，' + ivName + '）';
+    } else if (rel === 5) {
+      main = rn + '–' + on;
+      detail = '强力和弦（' + rn + ' + ' + on + '，' + ivName + '）';
+    } else if (rel === 0) {
+      main = rn;
+      detail = '同音重复';
+    } else {
+      main = rn + '–' + on;
+      detail = ivName + ' · 暂不判定和弦性质';
+    }
+    return {
+      name: main,
+      detail: detail,
+      kind: 'two',
+      rootName: rn,
+      rootPc: bassPc,
+      bassName: rn,
+      bassPc: bassPc,
+      candidates: [],
+      aliases: [],
+      scales: [],
+      notes: pcs,
+      intervalSemitones: rel,
+      intervalName: ivName,
+      spellingUsed: spellingUsed
+    };
+  }
+
+  /* ---------------- chord name typography splitting ---------------- */
+
+  var QUALITY_TOKENS = ['dimM', 'maj', 'mM', 'dim', 'aug', 'sus4', 'sus2', 'sus', 'alt', 'm'];
+
+  /**
+   * Split a chord name string into typography parts:
+   * { root, quality, tensions, bass, segments }.
+   * - root: letter + accidentals ("Bb", "C#")
+   * - quality: main baseline body shown at the same size as the root, including quality
+   *   abbreviations and extensions: "m7", "maj7", "7", "9", "6/9", "7alt", "sus4", "7sus4", "add9" ...
+   * - tensions: only accidental alterations (b5/#5/b9/#9/#11/b13/#13 ...) and parenthetical
+   *   omission notes like "(no5)" — rendered as smaller superscript.
+   * - bass: slash bass note without "/" or null (normal size, after the main name)
+   * - segments: ordered [{ text, role }] so the UI can render in the original order.
+   */
+  function splitChordName(name) {
+    var raw = String(name === undefined || name === null ? '' : name).trim();
+    var result = { root: '', quality: '', tensions: '', bass: null, segments: [] };
+    if (!raw) return result;
+    var main = raw;
+    var bassName = null;
+    var slash = /^(.*)\/([A-G][#b]*)$/.exec(raw);
+    if (slash) {
+      main = slash[1];
+      bassName = slash[2];
+    }
+    var rootMatch = /^([A-G][#b]*)/.exec(main);
+    if (!rootMatch) {
+      result.segments = [{ text: raw, role: 'plain' }];
+      return result;
+    }
+    result.root = rootMatch[1];
+    var rest = main.slice(result.root.length);
+
+    // Everything is baseline-sized except accidental alterations (b5/#5/b9/#9/#11/b13/#13 ...)
+    // and parenthetical omission notes like (no5), which become small superscripts.
+    var tokenRe = /([#b]\d+|\(no\d+\))/g;
+    var rawParts = [];
+    var last = 0;
+    var m;
+    while ((m = tokenRe.exec(rest)) !== null) {
+      if (m.index > last) rawParts.push({ text: rest.slice(last, m.index), role: 'quality' });
+      rawParts.push({ text: m[0], role: 'tensions' });
+      last = m.index + m[0].length;
+    }
+    if (last < rest.length) rawParts.push({ text: rest.slice(last), role: 'quality' });
+    // merge adjacent segments with the same role so "b9b13" is one superscript block
+    var merged = [];
+    rawParts.forEach(function (part) {
+      if (!part.text) return;
+      var prev = merged[merged.length - 1];
+      if (prev && prev.role === part.role) prev.text += part.text;
+      else merged.push({ text: part.text, role: part.role });
+    });
+    var quality = '';
+    var tensions = '';
+    merged.forEach(function (part) {
+      if (part.role === 'quality') quality += part.text;
+      else if (part.role === 'tensions') tensions += part.text;
+    });
+    var segments = [{ text: result.root, role: 'root' }].concat(merged);
+    if (bassName) {
+      result.bass = bassName;
+      segments.push({ text: '/' + bassName, role: 'bass' });
+    }
+    result.quality = quality;
+    result.tensions = tensions;
+    result.segments = segments;
+    return result;
+  }
+
+  /* ---------------- grand staff placement ---------------- */
+
+  var LETTER_INDEX = { C: 0, D: 1, E: 2, F: 3, G: 4, A: 5, B: 6 };
+  var TREBLE_BOTTOM_LINE_DIATONIC = 4 * 7 + 2; // E4
+  var BASS_BOTTOM_LINE_DIATONIC = 2 * 7 + 4;   // G2
+
+  // Parse a spelled note name such as "C", "Bb", "C#", "E#", "Cb", "B##", "Dbb" (octave ignored).
+  function parseSpelledName(name) {
+    var s = String(name === undefined || name === null ? '' : name).trim().replace(/-?\d+$/, '');
+    var m = /^([A-G])(##|bb|#|b)?$/.exec(s);
+    if (!m) return null;
+    var letter = m[1];
+    var accStr = m[2] || '';
+    var acc = 0;
+    for (var i = 0; i < accStr.length; i++) acc += accStr.charAt(i) === '#' ? 1 : -1;
+    return { letter: letter, letterIdx: LETTER_INDEX[letter], acc: acc };
+  }
+
+  function accidentalString(acc) {
+    if (acc > 0) return new Array(acc + 1).join('#');
+    if (acc < 0) return new Array(-acc + 1).join('b');
+    return '';
+  }
+
+  /**
+   * Pure function: map a MIDI note to a grand-staff position.
+   * midi: MIDI note number (60 = C4). Notes >= C4 go to the treble staff, below C4 to the bass staff.
+   * spelling: optional spelled note name ("Bb", "C#", "E#", "Cb", "B##", "Dbb") or a naming mode
+   *           ("auto" | "sharp" | "flat"). When omitted/invalid the auto naming map is used.
+   * Returns { midi, clef, letter, acc, octave, name, step, ledgerSteps, isLedger, diatonic }.
+   *   step: diatonic steps above the staff's bottom line (0 = bottom line, 8 = top line, can be negative/above 8).
+   *   ledgerSteps: step values that need short ledger lines.
+   */
+  function staffPosition(midi, spelling) {
+    midi = Math.round(Number(midi));
+    if (!isFinite(midi)) return null;
+    var pc = ((midi % 12) + 12) % 12;
+    var sp = null;
+    if (typeof spelling === 'string' && /^[A-G]/.test(spelling.trim())) {
+      sp = parseSpelledName(spelling);
+    } else if (spelling && typeof spelling === 'object' && spelling.name) {
+      sp = parseSpelledName(spelling.name);
+    }
+    if (sp) {
+      // the spelled letter + accidental must actually match the sounding pitch class
+      var naturalPc = LETTER_PC[sp.letterIdx];
+      if ((((naturalPc + sp.acc) % 12) + 12) % 12 !== pc) sp = null;
+    }
+    if (!sp) {
+      var mode = (spelling === 'sharp' || spelling === 'flat') ? spelling : 'auto';
+      var nm = noteName(pc, mode);
+      sp = parseSpelledName(nm) || { letter: 'C', letterIdx: 0, acc: 0 };
+    }
+    var octave = Math.floor((midi - sp.acc) / 12) - 1;
+    var diatonic = octave * 7 + sp.letterIdx;
+    var clef = midi >= 60 ? 'treble' : 'bass';
+    var ref = clef === 'treble' ? TREBLE_BOTTOM_LINE_DIATONIC : BASS_BOTTOM_LINE_DIATONIC;
+    var step = diatonic - ref;
+    var ledgerSteps = [];
+    if (step < 0) {
+      for (var s = -2; s >= step; s -= 2) ledgerSteps.push(s);
+    } else if (step > 8) {
+      for (var s2 = 10; s2 <= step; s2 += 2) ledgerSteps.push(s2);
+    }
+    return {
+      midi: midi,
+      clef: clef,
+      letter: sp.letter,
+      acc: sp.acc,
+      octave: octave,
+      name: sp.letter + accidentalString(sp.acc),
+      step: step,
+      ledgerSteps: ledgerSteps,
+      isLedger: ledgerSteps.length > 0,
+      diatonic: diatonic
+    };
+  }
+
+  /**
+   * MIDI message reducer for held notes + sustain pedal (CC64).
+   * state: { held: Set<number>, sustained: Set<number>, sustainOn: boolean } (mutated in place)
+   * data: raw MIDI bytes array, e.g. [0x90, 60, 100], [0x80, 60, 0], [0xB0, 64, 127]
+   * Rules:
+   *  - CC64 value >= 64 -> pedal down; value < 64 -> pedal up (clears sustained, keeps held notes)
+   *  - Note Off while pedal down moves the note from held to sustained; re-pressing removes it from sustained
+   *  - CC120 (All Sound Off) / CC123 (All Notes Off) clear both held and sustained
+   * Returns true when sounding notes or pedal state changed (so the caller should re-render).
+   */
+  function applyMidiState(state, data) {
+    if (!state || !data || data.length < 2) return false;
+    var status = data[0] & 0xf0;
+    var d1 = data[1];
+    var d2 = data.length > 2 ? data[2] : 0;
+    var held = state.held;
+    var sustained = state.sustained;
+    var changed = false;
+    if (status === 0x90 && d2 > 0) {
+      if (!held.has(d1)) { held.add(d1); changed = true; }
+      if (sustained.delete(d1)) changed = true;
+    } else if (status === 0x80 || (status === 0x90 && d2 === 0)) {
+      if (state.sustainOn) {
+        if (held.delete(d1)) { sustained.add(d1); changed = true; }
+      } else {
+        if (held.delete(d1)) changed = true;
+        if (sustained.delete(d1)) changed = true;
+      }
+    } else if (status === 0xb0 && d1 === 64) {
+      var down = d2 >= 64;
+      if (down !== state.sustainOn) { state.sustainOn = down; changed = true; }
+      if (!down && sustained.size) { sustained.clear(); changed = true; }
+    } else if (status === 0xb0 && (d1 === 120 || d1 === 123)) {
+      if (held.size || sustained.size) { held.clear(); sustained.clear(); changed = true; }
+    }
+    return changed;
+  }
+
+  /**
+   * Pure function: standard chord stem direction for a stack of staff positions.
+   * Rule: the note farthest from the middle line of its staff decides
+   * (above middle line -> stem down, below -> stem up); on a tie use the average.
+   * Returns 'up' | 'down'.
+   */
+  function staffStemDirection(positions) {
+    var list = positions || [];
+    if (!list.length) return 'up';
+    var maxAbs = -1;
+    var farD = 0;
+    var farTie = false;
+    var sumD = 0;
+    for (var i = 0; i < list.length; i++) {
+      var d = list[i].step - 4; // 4 = middle line (step counted from bottom line)
+      sumD += d;
+      var ad = Math.abs(d);
+      if (ad > maxAbs) {
+        maxAbs = ad;
+        farD = d;
+        farTie = false;
+      } else if (ad === maxAbs && d !== farD && farD !== 0) {
+        farTie = true;
+      }
+    }
+    if (!farTie) {
+      if (farD > 0) return 'down';
+      if (farD < 0) return 'up';
+    }
+    return sumD > 0 ? 'down' : 'up';
+  }
+
+  /**
+   * Pure function: horizontal offsets (px) for notes on a chord stack using
+   * standard engraving: third-stacked notes share one "main column" (offset 0);
+   * only notes a diatonic second apart are displaced to the other side of the stem.
+   * A run of consecutive diatonic steps alternates main / displaced / main ...,
+   * so C E G A keeps C,E,G in the main column and moves only A.
+   * The displaced side follows the stem direction (stem up -> right, stem down -> left).
+   * Returns an array of offsets parallel to `positions`.
+   */
+  function staffOffsets(positions, offsetPx) {
+    var off = typeof offsetPx === 'number' && offsetPx > 0 ? offsetPx : 12;
+    var list = positions || [];
+    var result = list.map(function () { return 0; });
+    if (!list.length) return result;
+    var dir = staffStemDirection(list);
+    var displaced = dir === 'up' ? off : -off;
+    var order = list.map(function (p, i) { return i; });
+    order.sort(function (a, b) {
+      var da = list[a].diatonic, db = list[b].diatonic;
+      if (da !== db) return da - db;
+      return a - b;
+    });
+    var i = 0;
+    while (i < order.length) {
+      var j = i;
+      while (j + 1 < order.length && list[order[j + 1]].diatonic - list[order[j]].diatonic === 1) {
+        j++;
+      }
+      var runLen = j - i + 1;
+      if (runLen >= 2) {
+        for (var k = i; k <= j; k++) {
+          // even position in the run stays in the main column; odd moves to the displaced column
+          result[order[k]] = ((k - i) % 2 === 1) ? displaced : 0;
+        }
+      }
+      i = j + 1;
+    }
+    return result;
+  }
+
+  /**
+   * Match a unique pitch-class set against SCALE_TEMPLATES (exact set equality, >= 5 notes).
+   * Root note for naming is the lowest sounding note (bassPc) when it matches a scale root;
+   * otherwise the fallback prefers common templates / lowest root.
+   * Returns { primary, aliases, all } where each entry is { id, template, rootPc, rootName, name, ... }.
+   * Aliases are limited to at most 2 common names (e.g. C 大调音阶 -> A 自然小调; pentatonic relative).
+   */
+  function matchScales(pcs, bassPc, opts) {
+    opts = opts || {};
+    var spelling = opts.spelling === 'sharp' || opts.spelling === 'flat' ? opts.spelling : 'auto';
+    var uniq = [];
+    (pcs || []).forEach(function (p) {
+      p = ((p % 12) + 12) % 12;
+      if (uniq.indexOf(p) === -1) uniq.push(p);
+    });
+    uniq.sort(function (a, b) { return a - b; });
+    var n = uniq.length;
+    if (n < 5) return { primary: null, aliases: [], all: [] };
+    bassPc = ((bassPc % 12) + 12) % 12;
+    var matches = [];
+    for (var ti = 0; ti < SCALE_TEMPLATES.length; ti++) {
+      var tpl = SCALE_TEMPLATES[ti];
+      if (tpl.intervals.length !== n) continue;
+      var target = tpl.intervals.slice().sort(function (a, b) { return a - b; });
+      for (var ri = 0; ri < uniq.length; ri++) {
+        var root = uniq[ri];
+        var rel = uniq.map(function (p) { return (p - root + 12) % 12; }).sort(function (a, b) { return a - b; });
+        var ok = true;
+        for (var k = 0; k < target.length; k++) if (rel[k] !== target[k]) { ok = false; break; }
+        if (!ok) continue;
+        var rootName = noteName(root, spelling);
+        matches.push({
+          id: tpl.id,
+          template: tpl.name,
+          rootPc: root,
+          rootName: rootName,
+          name: rootName + ' ' + tpl.name,
+          family: tpl.family || null,
+          symmetric: !!tpl.symmetric,
+          isBass: root === bassPc
+        });
+      }
+    }
+    if (!matches.length) return { primary: null, aliases: [], all: [] };
+
+    var primary = null;
+    for (var i = 0; i < matches.length; i++) {
+      if (matches[i].isBass) { primary = matches[i]; break; }
+    }
+    if (!primary) {
+      var pref = ['ionian', 'aeolian', 'melodic_minor', 'harmonic_minor', 'major_pentatonic', 'minor_pentatonic', 'minor_blues', 'major_blues', 'dorian', 'mixolydian', 'lydian', 'phrygian', 'locrian', 'phrygian_dominant', 'harmonic_major', 'bebop_dominant', 'bebop_major', 'whole_tone', 'dim_hw', 'dim_wh', 'chromatic'];
+      matches.sort(function (a, b) {
+        var ia = pref.indexOf(a.id), ib = pref.indexOf(b.id);
+        if (ia !== ib) return ia - ib;
+        return a.rootPc - b.rootPc;
+      });
+      primary = matches[0];
+    }
+
+    var aliases = [];
+    function addAlias(m) {
+      if (!m || m.name === primary.name) return;
+      if (aliases.indexOf(m) === -1) aliases.push(m);
+    }
+    var byId = {};
+    matches.forEach(function (m) { if (!byId[m.id] || m.isBass) byId[m.id] = m; });
+    if (primary.family === 'diatonic') {
+      // common plain aliases: relative major ("C 大调音阶") and relative natural minor ("A 自然小调")
+      if (byId.ionian) addAlias({
+        id: 'ionian_plain', template: '大调音阶', family: 'diatonic',
+        rootPc: byId.ionian.rootPc, rootName: byId.ionian.rootName,
+        name: byId.ionian.rootName + ' 大调音阶'
+      });
+      if (byId.aeolian) addAlias({
+        id: 'aeolian_plain', template: '自然小调', family: 'diatonic',
+        rootPc: byId.aeolian.rootPc, rootName: byId.aeolian.rootName,
+        name: byId.aeolian.rootName + ' 自然小调'
+      });
+    } else if (primary.family === 'melodic_minor') {
+      if (primary.id !== 'melodic_minor' && byId.melodic_minor) addAlias(byId.melodic_minor);
+    } else if (primary.family === 'harmonic_minor') {
+      if (primary.id !== 'harmonic_minor' && byId.harmonic_minor) addAlias(byId.harmonic_minor);
+    } else if (primary.family === 'pentatonic') {
+      var otherPent = primary.id === 'major_pentatonic' ? 'minor_pentatonic' : 'major_pentatonic';
+      if (byId[otherPent]) addAlias(byId[otherPent]);
+    } else if (primary.family === 'blues') {
+      var otherBlues = primary.id === 'minor_blues' ? 'major_blues' : 'minor_blues';
+      if (byId[otherBlues]) addAlias(byId[otherBlues]);
+    }
+    aliases = aliases.slice(0, 2);
+    return { primary: primary, aliases: aliases, all: matches };
+  }
+
+  /**
+   * recognize(pcs, bassPc, opts)
+   * pcs: array of pitch classes 0..11 (notes that are sounding)
+   * bassPc: pitch class of the lowest sounding note
+   * opts: { spelling: 'auto' | 'sharp' | 'flat', showNo5: true, maxCandidates: 8 }
+   */
+  function recognize(pcs, bassPc, opts) {
+    opts = opts || {};
+    var requested = opts.spelling === 'sharp' || opts.spelling === 'flat' ? opts.spelling : 'auto';
+    var buildOpts = { spelling: requested, showNo5: opts.showNo5 !== false };
+    var maxCandidates = opts.maxCandidates || 8;
+    var uniq = [];
+    (pcs || []).forEach(function (p) {
+      p = ((p % 12) + 12) % 12;
+      if (uniq.indexOf(p) === -1) uniq.push(p);
+    });
+    uniq.sort(function (a, b) { return a - b; });
+    if (typeof bassPc !== 'number' || isNaN(bassPc)) bassPc = uniq.length ? uniq[0] : 0;
+    bassPc = ((bassPc % 12) + 12) % 12;
+
+    if (uniq.length === 0) {
+      return { name: '—', detail: '按下 MIDI 键盘，或点击下方琴键', kind: 'empty', candidates: [], aliases: [], scales: [], notes: [], pcs: [], mode: requested, spellingUsed: requested };
+    }
+    var simpleSpelling = requested === 'sharp' || requested === 'flat' ? requested : 'auto';
+    if (uniq.length === 1) {
+      var n = noteName(uniq[0], simpleSpelling);
+      return {
+        name: n,
+        detail: '单音',
+        kind: 'single',
+        rootName: n,
+        rootPc: uniq[0],
+        bassName: n,
+        bassPc: uniq[0],
+        candidates: [],
+        aliases: [],
+        scales: [],
+        notes: uniq,
+        pcs: uniq,
+        mode: requested,
+        spellingUsed: simpleSpelling
+      };
+    }
+    if (uniq.length === 2) {
+      var two = twoNoteResult(uniq, bassPc, simpleSpelling);
+      two.pcs = uniq.slice();
+      two.mode = requested;
+      return two;
+    }
+
+    var results = [];
+    for (var ri = 0; ri < uniq.length; ri++) {
+      var root = uniq[ri];
+      var rel = {};
+      uniq.forEach(function (p) { rel[(p - root + 12) % 12] = true; });
+      for (var ti = 0; ti < TEMPLATES.length; ti++) {
+        var tpl = TEMPLATES[ti];
+        var score = tpl.score;
+        var missing = [];
+        var impossible = false;
+        for (var ii = 0; ii < tpl.intervals.length; ii++) {
+          var iv = tpl.intervals[ii];
+          if (!rel[iv]) {
+            var c = missingCost(tpl, iv);
+            if (!isFinite(c)) { impossible = true; break; }
+            score -= c;
+            missing.push(iv);
+          }
+        }
+        if (impossible) continue;
+        var extra = [];
+        for (var key in rel) {
+          if (!rel.hasOwnProperty(key)) continue;
+          var k = parseInt(key, 10);
+          if (tpl.intervals.indexOf(k) === -1) {
+            score -= EXTRA_PENALTY;
+            extra.push(k);
+          }
+        }
+        if (root !== bassPc) score -= INVERSION_PENALTY;
+
+        // reject wildly incomplete results (e.g. a single triad tone matching a 13 chord)
+        var matchedCount = tpl.intervals.length - missing.length;
+        if (matchedCount < 3) continue;
+
+        results.push(makeResult(root, bassPc, tpl, score, missing, extra, buildOpts));
+      }
+    }
+
+    results.sort(compareResults);
+
+    // de-duplicate by displayed name, keeping the best
+    var unique = [];
+    var seen = {};
+    for (var u = 0; u < results.length; u++) {
+      var key2 = results[u].name;
+      if (seen[key2]) continue;
+      seen[key2] = true;
+      unique.push(results[u]);
+    }
+
+    var primary = unique[0] || null;
+    var scaleInfo = matchScales(uniq, bassPc, { spelling: requested });
+    if (!primary) {
+      var unknownScales = [];
+      if (scaleInfo.primary) unknownScales = [scaleInfo.primary].concat(scaleInfo.aliases).map(function (m) {
+        return { name: m.name, rootName: m.rootName, rootPc: m.rootPc, template: m.template, id: m.id, primary: m === scaleInfo.primary };
+      });
+      return { name: '?', detail: '无法识别', kind: 'unknown', candidates: [], aliases: [], scales: unknownScales, notes: uniq, pcs: uniq, mode: requested, spellingUsed: simpleSpelling };
+    }
+
+    // "也可看作": aliases of the primary + exact alternative roots
+    var candidates = [];
+    var seenCand = {};
+    function addCand(name, score, rootName, rootPc, kind) {
+      if (!name || name === primary.name || seenCand[name]) return;
+      seenCand[name] = true;
+      candidates.push({ name: name, score: score, rootName: rootName, rootPc: rootPc, kind: kind });
+    }
+    for (var a = 0; a < primary.aliases.length; a++) {
+      addCand(primary.aliases[a], primary.score, primary.rootName, primary.rootPc, 'alias');
+    }
+    // scale names (exact pc-set matches, >= 5 notes): put before different-root chord guesses
+    // so scale names stay visible even when the chord set has many interpretations
+    var scales = [];
+    if (scaleInfo.primary) {
+      scales = [scaleInfo.primary].concat(scaleInfo.aliases).map(function (m) {
+        return { name: m.name, rootName: m.rootName, rootPc: m.rootPc, template: m.template, id: m.id, primary: m === scaleInfo.primary };
+      });
+      scales.forEach(function (sc) { addCand(sc.name, null, sc.rootName, sc.rootPc, 'scale'); });
+    }
+    for (var ci = 1; ci < unique.length && candidates.length < maxCandidates; ci++) {
+      var cand = unique[ci];
+      if (cand.rootPc === primary.rootPc) continue;
+      if (cand.missing.length > 0) continue;
+      if (primary.score - cand.score > 4.5) continue;
+      addCand(cand.name, cand.score, cand.rootName, cand.rootPc, 'alt-root');
+    }
+
+    var detailParts = [];
+    if (primary.inverted) detailParts.push(primary.inversionText);
+    return {
+      name: primary.name,
+      detail: detailParts.join(' · '),
+      kind: 'chord',
+      rootName: primary.rootName,
+      rootPc: primary.rootPc,
+      bassName: primary.bassName,
+      bassPc: primary.bassPc,
+      quality: primary.quality,
+      baseQuality: primary.baseQuality,
+      intervals: primary.intervals,
+      inversionText: primary.inversionText,
+      spellingUsed: primary.spellingUsed,
+      mode: requested,
+      aliases: primary.aliases.slice(),
+      candidates: candidates,
+      scales: scales,
+      notes: uniq.slice(),
+      pcs: uniq.slice(),
+      score: primary.score
+    };
+  }
+
+  /**
+   * recognizeMidi(midiNotes, opts): full MIDI note numbers (with octave)
+   */
+  function recognizeMidi(midiNotes, opts) {
+    var notes = (midiNotes || []).slice().sort(function (a, b) { return a - b; });
+    var pcs = notes.map(pcOf);
+    var bassPc = notes.length ? pcOf(notes[0]) : 0;
+    var res = recognize(pcs, bassPc, opts);
+    res.midiNotes = notes;
+    res.bassMidi = notes.length ? notes[0] : null;
+    return res;
+  }
+
+  // Parse a comma/space separated note list, e.g. "C,E,G,Bb,Db" or "C3 E3 G3"
+  function parseNotes(input) {
+    var parts = Array.isArray(input) ? input : String(input).split(/[\s,，;]+/);
+    var out = [];
+    for (var i = 0; i < parts.length; i++) {
+      var s = String(parts[i]).trim();
+      if (!s) continue;
+      var v = parseNoteName(s);
+      if (v === null) continue;
+      out.push(v);
+    }
+    return out;
+  }
+
+  // Set of built-in test cases (also rendered by the page's self-test button).
+  var TEST_CASES = [
+    ['C E G', 'C'],
+    ['C E G Bb', 'C7'],
+    ['C E G B', 'Cmaj7'],
+    ['C E G B D', 'Cmaj9'],
+    ['C E G Bb D', 'C9'],
+    ['C E G Bb D F', 'C11'],
+    ['C E G Bb D F A', 'C13'],
+    ['C Eb G Bb D', 'Cm9'],
+    ['C E G A', 'C6'],
+    ['E G B D', 'Em7'],
+    ['C E G F#', 'Cadd#11'],
+    ['A C E G', 'Am7'],
+    ['C Eb G', 'Cm'],
+    ['C E G Bb Db', 'C7b9'],
+    // extended coverage
+    ['C E G Bb D F#', 'C9#11'],
+    ['C E G B D F#', 'Cmaj9#11'],
+    ['C Eb G B', 'CmM7'],
+    ['C Eb Gb Bb', 'Cm7b5'],
+    ['C Eb Gb A', 'Cdim7'],
+    ['C E G# Bb', 'Caug7'],
+    ['C E Gb Bb', 'C7b5'],
+    ['C E G# B', 'Cmaj7#5'],
+    ['C F G Bb', 'C7sus4'],
+    ['C D G', 'Csus2'],
+    ['C F G', 'Csus4'],
+    ['C E G D', 'Cadd9'],
+    ['C E G F', 'Cadd11'],
+    ['C E G Bb D A', 'C13'],
+    ['C E G Bb F', 'C11'],
+    ['C F G Bb D', 'C9sus4'],
+    ['C Eb G Bb D F', 'Cm11'],
+    ['C E G B D F', 'Cmaj11'],
+    ['C Eb G Bb D F A', 'Cm13'],
+    ['C E G B D F A', 'Cmaj13'],
+    ['C E B', 'Cmaj7(no5)'],
+    ['C Eb Bb', 'Cm7(no5)'],
+    ['C E Bb', 'C7(no5)'],
+    ['C E G Bb Eb', 'C7#9'],
+    ['C E G Bb Db Ab', 'C7b9b13'],
+    ['C E Gb Bb Db', 'C7b5b9'],
+    ['C E G Bb Gb Db', 'C7b9#11'],
+    // slash / inversions
+    ['E G C', 'C/E'],
+    ['G C E', 'C/G'],
+    ['G B D E', 'G6'],
+    ['C E G A D', 'C6/9'],
+    // auto root spelling (common root names, industry conventions)
+    ['Bb D F Ab Cb', 'Bb7b9'],
+    ['Bb D F Ab C#', 'Bb7#9'],
+    ['C# F G# B E', 'C#7#9'],
+    ['F# A# C# E C', 'F#7#11'],
+    ['F# A C E', 'F#m7b5'],
+    ['Bb D F A C', 'Bbmaj9'],
+    // power / two-note
+    ['C G', 'C5'],
+    ['C E', 'C–E']
+  ];
+
+  var api = {
+    VERSION: '1.10.0',
+    NOTE_NAMES_SHARP: NOTE_NAMES_SHARP,
+    NOTE_NAMES_FLAT: NOTE_NAMES_FLAT,
+    NOTE_NAMES_AUTO: NOTE_NAMES_AUTO,
+    INTERVAL_NAMES_CN: INTERVAL_NAMES_CN,
+    TEMPLATES: TEMPLATES,
+    pcOf: pcOf,
+    noteName: noteName,
+    noteNameFromMidi: noteNameFromMidi,
+    parseNoteName: parseNoteName,
+    parseNotes: parseNotes,
+    spellChordTone: spellChordTone,
+    spellOctave: spellOctave,
+    parseSpelledName: parseSpelledName,
+    splitChordName: splitChordName,
+    matchScales: matchScales,
+    SCALE_TEMPLATES: SCALE_TEMPLATES,
+    applyMidiState: applyMidiState,
+    staffPosition: staffPosition,
+    staffStemDirection: staffStemDirection,
+    staffOffsets: staffOffsets,
+    isAltDominant: isAltDominant,
+    recognize: recognize,
+    recognizeMidi: recognizeMidi,
+    TEST_CASES: TEST_CASES,
+    runSelfTest: function () {
+      var out = [];
+      for (var i = 0; i < TEST_CASES.length; i++) {
+        var notesStr = TEST_CASES[i][0];
+        var expected = TEST_CASES[i][1];
+        var vals = parseNotes(notesStr);
+        // Assign ascending octaves so that the first note is the bass.
+        var midis = [];
+        var prev = null;
+        for (var j = 0; j < vals.length; j++) {
+          var midi;
+          if (vals[j] > 11) {
+            midi = vals[j];
+          } else {
+            var base = 48 + vals[j];
+            if (prev !== null && base <= prev) base += 12;
+            midi = base;
+          }
+          midis.push(midi);
+          prev = midi;
+        }
+        var res = recognizeMidi(midis, { spelling: 'auto' });
+        out.push({ input: notesStr, expected: expected, actual: res.name, pass: res.name === expected });
+      }
+      var failed = out.filter(function (r) { return !r.pass; });
+      return { total: out.length, passed: out.length - failed.length, failed: failed.length, results: out };
+    }
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  global.ChordCore = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+
+<script src="vendor/vexflow.js"></script>
+
+<script id="app-script">
+(function () {
+  'use strict';
+  var core = window.ChordCore;
+
+  /* ---------------- state ---------------- */
+  var uiDown = new Set();      // notes pressed by mouse / demo
+  var midiDown = new Set();    // notes currently held on a MIDI keyboard
+  var sustained = new Set();   // notes kept sounding by the sustain pedal (CC64) after Note Off
+  var midiState = { held: midiDown, sustained: sustained, sustainOn: false };
+  var showNo5 = true;
+  var chordMode = false;
+  var midiAccess = null;
+  var midiInputs = [];
+  var selectedInputId = 'all';
+  var demos = [
+    ['C', 'E', 'G'],
+    ['C', 'E', 'G', 'A'],
+    ['C', 'E', 'G', 'B'],
+    ['C', 'E', 'G', 'Bb', 'D'],
+    ['C', 'E', 'G', 'Bb', 'D', 'F'],
+    ['C', 'E', 'G', 'Bb', 'D', 'F', 'A'],
+    ['C', 'E', 'G', 'Bb', 'D#'],
+    ['C', 'E', 'G', 'Bb', 'Db', 'Ab'],
+    ['C', 'E', 'G', 'B', 'D', 'F#'],
+    ['C', 'Eb', 'Gb', 'Bb'],
+    ['E', 'G', 'C'],
+    ['C', 'E', 'B']
+  ];
+  var demoIndex = 0;
+
+  var el = {
+    chordName: document.getElementById('chordName'),
+    chordDetail: document.getElementById('chordDetail'),
+    chordAlts: document.getElementById('chordAlts'),
+    notesList: document.getElementById('notesList'),
+    piano: document.getElementById('piano'),
+    heroCard: document.querySelector('.hero-card'),
+    staff: document.getElementById('staff'),
+    midiBtn: document.getElementById('midiBtn'),
+    midiSelect: document.getElementById('midiSelect'),
+    midiDot: document.getElementById('midiDot'),
+    midiStatus: document.getElementById('midiStatus'),
+    midiText: document.getElementById('midiText'),
+    chordMode: document.getElementById('chordMode'),
+    showNo5: document.getElementById('showNo5'),
+    clearBtn: document.getElementById('clearBtn'),
+    demoBtn: document.getElementById('demoBtn')
+  };
+
+  /* ---------------- storage ---------------- */
+  function loadPrefs() {
+    try {
+      var cm = localStorage.getItem('chord-namer-chordmode');
+      if (cm === '1') chordMode = true;
+      var n5 = localStorage.getItem('chord-namer-showno5');
+      if (n5 === '0') showNo5 = false;
+    } catch (e) { /* ignore */ }
+  }
+  function savePref(key, value) {
+    try { localStorage.setItem('chord-namer-' + key, value); } catch (e) { /* ignore */ }
+  }
+
+  /* ---------------- piano keyboard ---------------- */
+  var MIDI_LOW = 36;   // C2
+  var MIDI_HIGH = 84;  // C6
+  var WHITE_PCS = [0, 2, 4, 5, 7, 9, 11];
+  var BLACK_PCS = [1, 3, 6, 8, 10];
+
+  function buildPiano() {
+    var whites = [];
+    for (var m = MIDI_LOW; m <= MIDI_HIGH; m++) {
+      if (WHITE_PCS.indexOf(core.pcOf(m)) !== -1) whites.push(m);
+    }
+    var frag = document.createDocumentFragment();
+    var whiteCount = whites.length;
+    whites.forEach(function (midi) {
+      var key = document.createElement('div');
+      key.className = 'key white';
+      key.dataset.midi = String(midi);
+      key.dataset.note = core.pcOf(midi);
+      var label = document.createElement('span');
+      label.textContent = core.noteName(core.pcOf(midi), 'sharp');
+      if (core.pcOf(midi) === 0) {
+        var oct = document.createElement('span');
+        oct.className = 'oct';
+        oct.textContent = String(Math.floor(midi / 12) - 1);
+        label.appendChild(oct);
+      }
+      key.appendChild(label);
+      frag.appendChild(key);
+    });
+    // black keys: place after the white key immediately below them
+    for (var m2 = MIDI_LOW; m2 <= MIDI_HIGH; m2++) {
+      var pc = core.pcOf(m2);
+      if (BLACK_PCS.indexOf(pc) === -1) continue;
+      // find preceding white key
+      var prev = m2 - 1;
+      while (prev >= MIDI_LOW && WHITE_PCS.indexOf(core.pcOf(prev)) === -1) prev--;
+      var idx = whites.indexOf(prev);
+      if (idx === -1) continue;
+      var bk = document.createElement('div');
+      bk.className = 'key black down-target';
+      bk.dataset.midi = String(m2);
+      bk.dataset.note = String(pc);
+      var leftPct = ((idx + 1) / whiteCount) * 100;
+      var widthPct = (0.62 / whiteCount) * 100;
+      bk.style.left = leftPct + '%';
+      bk.style.width = widthPct + '%';
+      frag.appendChild(bk);
+    }
+    el.piano.appendChild(frag);
+    var scroller = el.piano.parentElement;
+    if (scroller) {
+      scroller.addEventListener('pointerdown', function () { pianoUserScrolled = true; }, { passive: true });
+      scroller.addEventListener('wheel', function () { pianoUserScrolled = true; }, { passive: true });
+    }
+    requestAnimationFrame(centerPiano);
+    window.addEventListener('resize', function () {
+      requestAnimationFrame(function () { centerPiano(); fitChordName(); });
+    });
+  }
+
+  var pianoUserScrolled = false;
+  function centerPiano() {
+    // on narrow screens, center around middle C so the common range is in view
+    var scroller = el.piano.parentElement;
+    if (!scroller || pianoUserScrolled) return;
+    if (scroller.scrollWidth <= scroller.clientWidth) return;
+    var c3 = el.piano.querySelector('.key[data-midi="48"]');
+    var c4 = el.piano.querySelector('.key[data-midi="60"]');
+    if (c3 && c4) {
+      var mid = (c3.offsetLeft + c4.offsetLeft) / 2;
+      scroller.scrollLeft = Math.max(0, mid - scroller.clientWidth / 2);
+    }
+  }
+
+  function keyEls() {
+    return el.piano.querySelectorAll('.key');
+  }
+
+  function activeMidi() {
+    var all = new Set();
+    uiDown.forEach(function (m) { all.add(m); });
+    midiDown.forEach(function (m) { all.add(m); });
+    sustained.forEach(function (m) { all.add(m); });
+    return Array.from(all).sort(function (a, b) { return a - b; });
+  }
+
+  function pointerDown(midi, additive, e) {
+    additive = additive || chordMode;
+    if (additive) {
+      if (uiDown.has(midi)) uiDown.delete(midi);
+      else uiDown.add(midi);
+    } else {
+      if (uiDown.size === 1 && uiDown.has(midi)) uiDown.delete(midi);
+      else { uiDown.clear(); uiDown.add(midi); }
+    }
+    render();
+  }
+
+  el.piano.addEventListener('pointerdown', function (e) {
+    var key = e.target.closest ? e.target.closest('.key') : null;
+    if (!key) return;
+    e.preventDefault();
+    var midi = parseInt(key.dataset.midi, 10);
+    if (isNaN(midi)) return;
+    var additive = e.ctrlKey || e.metaKey || e.shiftKey;
+    pointerDown(midi, additive, e);
+  });
+
+  /* ---------------- rendering ---------------- */
+  function spelledInfo(midi, res) {
+    var pc = core.pcOf(midi);
+    if (res && res.kind === 'chord' && res.mode === 'auto' && res.intervals) {
+      var iv = ((pc - res.rootPc) % 12 + 12) % 12;
+      if (res.intervals.indexOf(iv) !== -1) {
+        var sp = core.spellChordTone(pc, res.rootPc, res.rootName, res.quality, res.spellingUsed);
+        return { name: sp.name, acc: sp.acc, label: sp.name + core.spellOctave(midi, sp.acc) };
+      }
+    }
+    var spFallback = res && res.spellingUsed ? res.spellingUsed : 'auto';
+    var nm = core.noteName(pc, spFallback);
+    return {
+      name: nm,
+      acc: nm.length > 1 ? (nm.charAt(1) === '#' ? 1 : -1) : 0,
+      label: core.noteNameFromMidi(midi, spFallback)
+    };
+  }
+
+  function chipName(midi, res) {
+    return spelledInfo(midi, res).label;
+  }
+
+  /* ---------------- grand staff (VexFlow 5.12.0, local vendor) ---------------- */
+  var VF_W = 300;
+  var VF_H = 212;
+  var VF_STAVES = {
+    treble: { x: 28, y: 10, width: VF_W - 38 },
+    bass: { x: 28, y: 104, width: VF_W - 38 }
+  };
+
+  function vexKey(midi, name, acc) {
+    var octave = Math.floor((midi - acc) / 12) - 1;
+    return name.charAt(0).toLowerCase() + '/' + octave;
+  }
+
+  function renderVexStaff(res) {
+    var host = el.staff;
+    if (!host) return;
+    host.innerHTML = '';
+
+    var midis = (res && res.midiNotes) || [];
+    var notes = midis.map(function (midi) {
+      var info = spelledInfo(midi, res);
+      var pos = core.staffPosition(midi, info.name);
+      return {
+        midi: midi,
+        name: info.name,
+        label: info.label,
+        acc: pos.acc,
+        clef: pos.clef,
+        isBassNote: midi === midis[0]
+      };
+    });
+    var labels = notes.slice().sort(function (a, b) { return a.midi - b.midi; }).map(function (n) { return n.label; });
+    var debug = window.__staffDebug = {
+      empty: notes.length === 0,
+      labels: labels,
+      notes: notes,
+      perStaff: {}
+    };
+
+    var VF = window.VexFlow;
+    if (!VF) {
+      host.innerHTML = '<div class="staff-error">五线谱库未加载（请确认 vendor/vexflow.js 存在）</div>';
+      host.setAttribute('aria-label', '五线谱不可用');
+      return;
+    }
+
+    var renderer = new VF.Renderer(host, VF.Renderer.Backends.SVG);
+    renderer.resize(VF_W, VF_H);
+    var ctx = renderer.getContext();
+    ctx.setFillStyle('#000000');
+    ctx.setStrokeStyle('#000000');
+
+    var staves = {};
+    ['treble', 'bass'].forEach(function (clef) {
+      var cfg = VF_STAVES[clef];
+      var stave = new VF.Stave(cfg.x, cfg.y, cfg.width);
+      stave.addClef(clef);
+      stave.setContext(ctx).draw();
+      staves[clef] = stave;
+    });
+    // piano-style brace + left/right connector lines
+    var brace = new VF.StaveConnector(staves.treble, staves.bass);
+    brace.setType(VF.StaveConnector.type.BRACE);
+    brace.setContext(ctx).draw();
+    var leftLine = new VF.StaveConnector(staves.treble, staves.bass);
+    leftLine.setType(VF.StaveConnector.type.SINGLE_LEFT);
+    leftLine.setContext(ctx).draw();
+    var rightLine = new VF.StaveConnector(staves.treble, staves.bass);
+    rightLine.setType(VF.StaveConnector.type.SINGLE_RIGHT);
+    rightLine.setContext(ctx).draw();
+
+    ['treble', 'bass'].forEach(function (clef) {
+      var staffNotes = notes.filter(function (n) { return n.clef === clef; });
+      var info = { count: staffNotes.length, stemDir: null, stemX: null, heads: [] };
+      debug.perStaff[clef] = info;
+      if (!staffNotes.length) return;
+
+      var keys = staffNotes.map(function (n) { return vexKey(n.midi, n.name, n.acc); });
+      var vexNote = new VF.StaveNote({ keys: keys, duration: 'q', clef: clef, autoStem: true });
+      staffNotes.forEach(function (n, idx) {
+        if (n.acc !== 0) {
+          var type = n.acc === 1 ? '#' : n.acc === -1 ? 'b' : n.acc === 2 ? '##' : 'bb';
+          vexNote.addModifier(new VF.Accidental(type), idx);
+        }
+      });
+      // teal highlight for the lowest (bass) note of the chord, same as the note chips
+      var bassIdx = -1;
+      staffNotes.forEach(function (n, idx) { if (n.isBassNote) bassIdx = idx; });
+      if (bassIdx !== -1 && typeof vexNote.setKeyStyle === 'function') {
+        try { vexNote.setKeyStyle(bassIdx, { fillStyle: '#3f7fe8', strokeStyle: '#3f7fe8' }); } catch (e) { /* optional */ }
+      }
+
+      var voice = new VF.Voice({ num_beats: 4, beat_value: 4 });
+      if (VF.Voice.Mode && VF.Voice.Mode.SOFT) voice.setMode(VF.Voice.Mode.SOFT);
+      // ghost notes before/after so the chord sits around the middle of the compact stave
+      voice.addTickables([new VF.GhostNote({ duration: 'h' }), vexNote, new VF.GhostNote({ duration: 'q' })]);
+      new VF.Formatter().joinVoices([voice]).format([voice], VF_W - 140);
+      voice.draw(ctx, staves[clef]);
+
+      info.stemDir = vexNote.getStemDirection ? vexNote.getStemDirection() : null;
+      info.stemX = vexNote.getStemX ? vexNote.getStemX() : null;
+      try {
+        var heads = typeof vexNote.noteHeads === 'function' ? vexNote.noteHeads() : (vexNote.noteHeads || vexNote._noteHeads || []);
+        info.heads = heads.map(function (h) {
+          return {
+            x: Math.round((h.getAbsoluteX ? h.getAbsoluteX() : h.x) * 10) / 10,
+            line: h.line,
+            displaced: h.displaced
+          };
+        });
+      } catch (e) { /* diagnostics only */ }
+    });
+
+    var svg = host.querySelector('svg');
+    if (svg) {
+      // base compact viewBox, expanded automatically if very high/low notes exceed the canvas
+      var vbX = 0, vbY = 0, vbW = VF_W, vbH = VF_H;
+      try {
+        var minY = 0, maxY = VF_H;
+        Array.prototype.forEach.call(host.querySelectorAll('.vf-notehead text'), function (t) {
+          var ty = parseFloat(t.getAttribute('y'));
+          if (!isNaN(ty)) {
+            minY = Math.min(minY, Math.floor(ty - 18));
+            maxY = Math.max(maxY, Math.ceil(ty + 12));
+          }
+        });
+        vbY = minY; vbH = maxY - minY;
+      } catch (e) { /* keep base viewBox */ }
+      svg.setAttribute('viewBox', vbX + ' ' + vbY + ' ' + vbW + ' ' + vbH);
+      debug.viewBox = [vbX, vbY, vbW, vbH];
+      svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+      svg.setAttribute('role', 'img');
+      svg.setAttribute('data-testid', 'staff-svg');
+      svg.setAttribute('aria-label', labels.length ? '五线谱：' + labels.join(' ') : '空五线谱');
+      svg.classList.add('vf-svg');
+    }
+    host.setAttribute('aria-label', labels.length ? '五线谱：' + labels.join(' ') : '空五线谱');
+    host.style.width = '100%';
+    host.style.maxWidth = '100%';
+    if (svg) {
+      svg.style.width = '100%';
+      svg.style.height = 'auto';
+      svg.style.maxWidth = '100%';
+      svg.style.display = 'block';
+    }
+    Array.prototype.forEach.call(host.children, function (child) {
+      if (child !== svg) {
+        child.style.width = '100%';
+        child.style.maxWidth = '100%';
+      }
+    });
+  }
+
+  function renderChordName(res) {
+    var node = el.chordName;
+    if (!res || res.kind === 'empty') {
+      node.textContent = '';
+      node.removeAttribute('aria-label');
+      return;
+    }
+    if (res.kind !== 'chord') {
+      node.textContent = res.name;
+      node.removeAttribute('aria-label');
+      return;
+    }
+    var parts = core.splitChordName(res.name);
+    if (!parts.segments || !parts.segments.length) {
+      node.textContent = res.name;
+      return;
+    }
+    var classByRole = { root: 'cn-root', quality: 'cn-quality', tensions: 'cn-tensions', bass: 'cn-bass', plain: 'cn-root' };
+    node.innerHTML = '';
+    parts.segments.forEach(function (seg) {
+      var span = document.createElement('span');
+      span.className = classByRole[seg.role] || 'cn-root';
+      span.textContent = seg.text;
+      node.appendChild(span);
+    });
+    node.setAttribute('aria-label', res.name);
+  }
+
+  function fitChordName() {
+    var node = el.chordName;
+    if (!node) return;
+    var parent = node.parentElement;
+    var cw = parent ? parent.clientWidth : window.innerWidth;
+    if (!cw) return;
+    // keep the same base size when empty so hiding/showing content does not jump the layout
+    var size = Math.max(34, Math.min(118, cw * 0.165));
+    node.style.fontSize = size + 'px';
+    var guard = 0;
+    while (node.scrollWidth > node.clientWidth && size > 22 && guard < 60) {
+      size -= 2;
+      node.style.fontSize = size + 'px';
+      guard++;
+    }
+  }
+
+  function render() {
+    var midis = activeMidi();
+    var res = core.recognizeMidi(midis, { showNo5: showNo5, maxCandidates: 8 });
+    window.__lastChordResult = res;
+
+    var isEmpty = res.kind === 'empty';
+    el.heroCard.classList.toggle('is-empty', isEmpty);
+    renderChordName(res);
+    fitChordName();
+
+    // detail line
+    var detail = '';
+    if (res.kind === 'empty') {
+      detail = '';
+    } else if (res.kind === 'single') {
+      detail = '单音 · 再按一个音开始识别';
+    } else if (res.kind === 'two') {
+      detail = res.detail || '';
+    } else if (res.kind === 'chord') {
+      if (res.inversionText) {
+        if (res.inversionText.indexOf('斜线') === 0) detail = res.inversionText;
+        else detail = res.inversionText + '（低音 ' + res.bassName + '）';
+      } else {
+        detail = '原位（根音 ' + res.rootName + '）';
+      }
+    } else {
+      detail = res.detail || '';
+    }
+    el.chordDetail.textContent = detail;
+
+    // alternate names
+    el.chordAlts.innerHTML = '';
+    if (res.candidates && res.candidates.length) {
+      var lbl = document.createElement('span');
+      lbl.className = 'alts-label';
+      lbl.textContent = '也可看作';
+      el.chordAlts.appendChild(lbl);
+      res.candidates.forEach(function (c) {
+        var chip = document.createElement('span');
+        var isScale = c.kind === 'scale';
+        chip.className = 'alt-chip' + (isScale ? ' scale' : '');
+        chip.textContent = isScale ? '音阶：' + c.name : c.name;
+        el.chordAlts.appendChild(chip);
+      });
+    }
+
+    // pressed notes chips
+    el.notesList.innerHTML = '';
+    if (midis.length) {
+      midis.forEach(function (m, i) {
+        var chip = document.createElement('span');
+        chip.className = 'note-chip' + (i === 0 ? ' bass' : '');
+        chip.textContent = chipName(m, res);
+        if (i === 0) chip.title = '最低音（决定转位 / 斜线和弦）';
+        el.notesList.appendChild(chip);
+      });
+    }
+
+    // highlight keys (black keys stay unlabeled; only white keys show note names)
+    var downSet = new Set(midis);
+    keyEls().forEach(function (k) {
+      var m = parseInt(k.dataset.midi, 10);
+      k.classList.toggle('down', downSet.has(m));
+    });
+
+    renderVexStaff(res);
+  }
+
+  /* ---------------- MIDI ---------------- */
+  function setMidiStatus(kind, text) {
+    if (!text) {
+      el.midiStatus.classList.remove('show');
+      el.midiText.textContent = '';
+      el.midiDot.className = 'dot';
+      return;
+    }
+    el.midiText.textContent = text;
+    el.midiDot.className = 'dot' + (kind ? ' ' + kind : '');
+    el.midiStatus.classList.add('show');
+  }
+
+  function refreshMidiDevices() {
+    if (!midiAccess) return;
+    midiInputs = [];
+    midiAccess.inputs.forEach(function (input) { midiInputs.push(input); });
+    el.midiSelect.innerHTML = '';
+    var optAll = document.createElement('option');
+    optAll.value = 'all';
+    optAll.textContent = midiInputs.length
+      ? '全部输入设备（' + midiInputs.length + '）'
+      : '未检测到输入设备';
+    el.midiSelect.appendChild(optAll);
+    midiInputs.forEach(function (input) {
+      var opt = document.createElement('option');
+      opt.value = input.id;
+      opt.textContent = (input.manufacturer ? input.manufacturer + ' ' : '') + (input.name || input.id) + (input.state === 'connected' ? '' : '（未连接）');
+      el.midiSelect.appendChild(opt);
+    });
+    el.midiSelect.value = selectedInputId;
+    if (midiInputs.length && selectedInputId === 'all') {
+      // keep 'all' unless user picked a device
+    }
+    el.midiSelect.hidden = !midiInputs.length;
+
+    var connected = midiInputs.filter(function (i) { return i.state === 'connected'; });
+    if (!midiInputs.length) {
+      setMidiStatus('warn', 'MIDI 已授权，但未检测到输入设备。把 MODX M 用 USB 连上并开机即可自动识别。');
+      el.midiBtn.textContent = 'MIDI 已授权';
+      el.midiBtn.classList.add('connected');
+    } else {
+      setMidiStatus('', '');
+      el.midiBtn.textContent = connected.length ? 'MIDI 已连接' : 'MIDI 待设备';
+      el.midiBtn.classList.toggle('connected', connected.length > 0);
+    }
+  }
+
+  function attachInputHandlers() {
+    if (!midiAccess) return;
+    midiAccess.inputs.forEach(function (input) {
+      input.onmidimessage = function (ev) { handleMidiMessage(ev, input.id); };
+    });
+  }
+
+  function processMidiData(data) {
+    // Handles Note On/Off, sustain pedal CC64 (>=64 down, <64 up) and CC120/CC123 all-off.
+    var changed = core.applyMidiState(midiState, data);
+    if (changed) render();
+    return changed;
+  }
+
+  function handleMidiMessage(ev, inputId) {
+    if (selectedInputId !== 'all' && inputId !== selectedInputId) return;
+    processMidiData(ev.data);
+  }
+
+  function connectMidi() {
+    if (!navigator.requestMIDIAccess) {
+      setMidiStatus('warn', '当前浏览器不支持 Web MIDI。请使用 Chrome / Edge；仍可用鼠标点击琴键，或启用多选模式。');
+      return Promise.resolve(false);
+    }
+    return navigator.requestMIDIAccess({ sysex: false }).then(function (access) {
+      midiAccess = access;
+      midiAccess.onstatechange = function () {
+        attachInputHandlers();
+        refreshMidiDevices();
+      };
+      attachInputHandlers();
+      refreshMidiDevices();
+      return true;
+    }).catch(function (err) {
+      var isFile = location.protocol === 'file:';
+      var reason = '未获得 MIDI 授权（浏览器提示中点了拒绝，或当前环境不允许自动授权）';
+      if (err && err.name === 'SecurityError') reason = '当前页面环境不允许使用 MIDI（多半是 file:// 限制）';
+      else if (err && err.name === 'NotSupportedError') reason = '当前浏览器不支持 Web MIDI';
+      else if (err && err.name === 'NotAllowedError') reason = '未获得 MIDI 授权（浏览器提示中点了拒绝，或当前环境不允许自动授权）';
+      else if (err && err.message) reason = err.message;
+      var msg = 'MIDI 不可用：' + reason + '。';
+      if (isFile) msg += ' 可运行 start.command / start.bat 用本地地址打开；';
+      setMidiStatus('warn', msg + '鼠标点琴键仍然可用。');
+      return false;
+    });
+  }
+
+  /* ---------------- demo / self-test ---------------- */
+  function setNotes(input) {
+    var arr = Array.isArray(input) ? input : String(input).split(/[\s,，;]+/);
+    var midis = [];
+    var prev = null;
+    arr.forEach(function (item) {
+      if (item === null || item === undefined || item === '') return;
+      var m = null;
+      if (typeof item === 'number') {
+        m = item;
+      } else {
+        var s = String(item).trim();
+        if (!s) return;
+        var v = core.parseNoteName(s);
+        if (v === null) return;
+        if (v > 11) {
+          m = v;
+        } else {
+          m = 48 + v;
+          if (prev !== null) {
+            while (m <= prev) m += 12;
+          }
+        }
+      }
+      midis.push(m);
+      prev = m;
+    });
+    uiDown.clear();
+    midiDown.clear();
+    sustained.clear();
+    midis.forEach(function (m) { uiDown.add(m); });
+    render();
+    return window.__lastChordResult;
+  }
+
+  /* ---------------- wiring ---------------- */
+  el.midiBtn.addEventListener('click', function () { connectMidi(); });
+  el.midiSelect.addEventListener('change', function () {
+    selectedInputId = el.midiSelect.value || 'all';
+  });
+  el.chordMode.addEventListener('change', function () {
+    chordMode = el.chordMode.checked;
+    savePref('chordmode', chordMode ? '1' : '0');
+  });
+  el.showNo5.addEventListener('change', function () {
+    showNo5 = el.showNo5.checked;
+    savePref('showno5', showNo5 ? '1' : '0');
+    render();
+  });
+  el.clearBtn.addEventListener('click', function () {
+    uiDown.clear(); midiDown.clear(); sustained.clear(); render();
+  });
+  el.demoBtn.addEventListener('click', function () {
+    var notes = demos[demoIndex % demos.length];
+    demoIndex++;
+    setNotes(notes);
+  });
+  /* ---------------- boot ---------------- */
+  loadPrefs();
+  buildPiano();
+  el.chordMode.checked = chordMode;
+  el.showNo5.checked = showNo5;
+
+  // URL parameters: ?demo=C,E,G,Bb,D   ?showNo5=0
+  try {
+    var params = new URLSearchParams(location.search);
+    if (params.get('showNo5') === '0') { showNo5 = false; el.showNo5.checked = false; }
+    if (params.get('demo')) {
+      setNotes(params.get('demo'));
+    } else {
+      render();
+    }
+  } catch (e) {
+    render();
+  }
+
+  if (navigator.requestMIDIAccess) {
+    connectMidi();
+  } else {
+    setMidiStatus('warn', '当前浏览器不支持 Web MIDI。请用 Chrome / Edge 打开；鼠标点琴键仍可使用。');
+  }
+
+  /* ---------------- public API (for tests / automation) ---------------- */
+  window.ChordNamer = {
+    core: core,
+    setNotes: setNotes,
+    clear: function () { uiDown.clear(); midiDown.clear(); sustained.clear(); render(); },
+    render: render,
+    runSelfTest: function () { return core.runSelfTest(); },
+    getState: function () {
+      return {
+        uiNotes: Array.from(uiDown).sort(function (a, b) { return a - b; }),
+        midiNotes: Array.from(midiDown).sort(function (a, b) { return a - b; }),
+        sustainedNotes: Array.from(sustained).sort(function (a, b) { return a - b; }),
+        sustainOn: midiState.sustainOn,
+        showNo5: showNo5,
+        chordMode: chordMode,
+        result: core.recognizeMidi(activeMidi(), { showNo5: showNo5, maxCandidates: 8 })
+      };
+    },
+    connectMidi: connectMidi,
+    simulateMidi: function (bytes) {
+      var data;
+      if (typeof bytes === 'string') data = bytes.trim().split(/[\s,]+/).map(Number);
+      else data = bytes;
+      processMidiData(data);
+      return window.__lastChordResult;
+    }
+  };
+  window.setChordNotes = setNotes;
+  window.runChordSelfTest = function () { return core.runSelfTest(); };
+})();
+</script>
+</body>
+</html>

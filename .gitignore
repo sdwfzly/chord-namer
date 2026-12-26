@@ -1,0 +1,29 @@
+# dependencies & build outputs
+node_modules/
+dist/
+release/
+out/
+*.app
+*.dmg
+*.zip
+*.log
+
+desktop/build/AppIcon.iconset/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# editors / temp
+.idea/
+.vscode/
+*.swp
+.DS_Store?
+._*
+
+# native Swift build output
+native/build/
+
+# release packaging artifacts
+release-assets/

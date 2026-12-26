@@ -1,0 +1,186 @@
+{
+  "date": "2026-12-26T11:43:11.212Z",
+  "checks": [
+    {
+      "name": "页面完成渲染（window.__compareDone）",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "无 JS 运行时错误",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "VexFlow 已从本地 vendor 加载（5.12.0）",
+      "pass": true,
+      "detail": "5.12.0"
+    },
+    {
+      "name": "3 个对比案例均生成 A/B 两套谱表",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "VexFlow 三张谱表都有实际绘制内容（path ≥ 10、rect ≥ 5）",
+      "pass": true,
+      "detail": "[{\"paths\":14,\"rects\":7,\"w\":518,\"h\":282},{\"paths\":14,\"rects\":7,\"w\":518,\"h\":282},{\"paths\":14,\"rects\":8,\"w\":518,\"h\":282}]"
+    },
+    {
+      "name": "手写 SVG 三张谱表：符头数 4/3/5、各 1 根符干、2 谱号",
+      "pass": true,
+      "detail": "[{\"heads\":4,\"stems\":1,\"clefs\":2},{\"heads\":3,\"stems\":1,\"clefs\":2},{\"heads\":5,\"stems\":1,\"clefs\":2}]"
+    },
+    {
+      "name": "VexFlow C D E 自动二度错位（C/E 同列，D 不同列）",
+      "pass": true,
+      "detail": "209.2,231.3,209.2"
+    },
+    {
+      "name": "VexFlow C E G A 自动二度错位（C/E/G 同列，A 偏旁）",
+      "pass": true,
+      "detail": "209.2,209.2,209.2,231.3"
+    },
+    {
+      "name": "VexFlow 自动符干方向（C E G A / C D E 为 up）",
+      "pass": true,
+      "detail": "cde=1, cega=1"
+    },
+    {
+      "name": "手机 390：页面无横向溢出（视口 390）",
+      "pass": true,
+      "detail": "390/390"
+    }
+  ],
+  "vexDebug": [
+    {
+      "caseId": "cega",
+      "clef": "treble",
+      "stemDir": 1,
+      "stemX": 220.20729702032597,
+      "heads": [
+        {
+          "x": 209.15730922735722,
+          "line": 0,
+          "displaced": false
+        },
+        {
+          "x": 209.15730922735722,
+          "line": 1,
+          "displaced": false
+        },
+        {
+          "x": 209.15730922735722,
+          "line": 2,
+          "displaced": false
+        },
+        {
+          "x": 231.25728481329472,
+          "line": 2.5,
+          "displaced": true
+        }
+      ]
+    },
+    {
+      "caseId": "cde",
+      "clef": "treble",
+      "stemDir": 1,
+      "stemX": 220.20729702032597,
+      "heads": [
+        {
+          "x": 209.15730922735722,
+          "line": 0,
+          "displaced": false
+        },
+        {
+          "x": 231.25728481329472,
+          "line": 0.5,
+          "displaced": true
+        },
+        {
+          "x": 209.15730922735722,
+          "line": 1,
+          "displaced": false
+        }
+      ]
+    },
+    {
+      "caseId": "bb7s9",
+      "clef": "treble",
+      "stemDir": 1,
+      "stemX": 220.20729702032597,
+      "heads": [
+        {
+          "x": 209.15730922735722,
+          "line": 0.5,
+          "displaced": false
+        },
+        {
+          "x": 209.15730922735722,
+          "line": 1.5,
+          "displaced": false
+        },
+        {
+          "x": 209.15730922735722,
+          "line": 2.5,
+          "displaced": false
+        },
+        {
+          "x": 209.15730922735722,
+          "line": 3.5,
+          "displaced": false
+        }
+      ]
+    },
+    {
+      "caseId": "bb7s9",
+      "clef": "bass",
+      "stemDir": -1,
+      "stemX": 210.42731349981815,
+      "heads": [
+        {
+          "x": 209.67731349981815,
+          "line": 5.5,
+          "displaced": false
+        }
+      ]
+    }
+  ],
+  "vfStats": [
+    {
+      "paths": 14,
+      "rects": 7,
+      "w": 518,
+      "h": 282
+    },
+    {
+      "paths": 14,
+      "rects": 7,
+      "w": 518,
+      "h": 282
+    },
+    {
+      "paths": 14,
+      "rects": 8,
+      "w": 518,
+      "h": 282
+    }
+  ],
+  "handStats": [
+    {
+      "heads": 4,
+      "stems": 1,
+      "clefs": 2
+    },
+    {
+      "heads": 3,
+      "stems": 1,
+      "clefs": 2
+    },
+    {
+      "heads": 5,
+      "stems": 1,
+      "clefs": 2
+    }
+  ]
+}

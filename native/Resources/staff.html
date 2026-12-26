@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chord Namer Staff</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #ffffff;
+    -webkit-user-select: none;
+    user-select: none;
+    cursor: default;
+  }
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #staff {
+    width: 100%;
+    line-height: 0;
+  }
+  #staff svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .staff-error {
+    font: 12px -apple-system, sans-serif;
+    color: #a33;
+    text-align: center;
+    padding: 24px 8px;
+  }
+</style>
+<script src="vexflow.js"></script>
+</head>
+<body>
+<div id="staff" role="img" aria-label="空五线谱"></div>
+<script>
+/* Grand staff rendered with the local VexFlow build (same drawing code as the web app):
+   brace + left/right connector, treble & bass clef, shared stem, ledger lines,
+   accidentals, displaced seconds, lowest notehead highlighted in accent blue. */
+(function () {
+  'use strict';
+
+  var VF_W = 300;
+  var VF_H = 212;
+  var VF_STAVES = {
+    treble: { x: 28, y: 10, width: VF_W - 38 },
+    bass: { x: 28, y: 104, width: VF_W - 38 }
+  };
+  var ACCENT = '#3f7fe8';
+
+  function vexKey(midi, name, acc) {
+    var octave = Math.floor((midi - acc) / 12) - 1;
+    return name.charAt(0).toLowerCase() + '/' + octave;
+  }
+
+  function accType(acc) {
+    return acc === 1 ? '#' : acc === -1 ? 'b' : acc === 2 ? '##' : 'bb';
+  }
+
+  window.renderChord = function (payload) {
+    var host = document.getElementById('staff');
+    if (!host) return false;
+    host.innerHTML = '';
+
+    var notes = (payload && payload.notes) || [];
+    var labels = notes.slice().sort(function (a, b) { return a.midi - b.midi; }).map(function (n) { return n.name; });
+    var aria = labels.length ? '五线谱：' + labels.join(' ') : '空五线谱';
+    host.setAttribute('aria-label', aria);
+
+    var VF = window.VexFlow;
+    if (!VF) {
+      var err = document.createElement('div');
+      err.className = 'staff-error';
+      err.textContent = '五线谱库未加载';
+      host.appendChild(err);
+      return false;
+    }
+
+    var renderer = new VF.Renderer(host, VF.Renderer.Backends.SVG);
+    renderer.resize(VF_W, VF_H);
+    var ctx = renderer.getContext();
+    ctx.setFillStyle('#000000');
+    ctx.setStrokeStyle('#000000');
+
+    var staves = {};
+    ['treble', 'bass'].forEach(function (clef) {
+      var cfg = VF_STAVES[clef];
+      var stave = new VF.Stave(cfg.x, cfg.y, cfg.width);
+      stave.addClef(clef);
+      stave.setContext(ctx).draw();
+      staves[clef] = stave;
+    });
+    // piano-style brace + left/right connector lines
+    var brace = new VF.StaveConnector(staves.treble, staves.bass);
+    brace.setType(VF.StaveConnector.type.BRACE);
+    brace.setContext(ctx).draw();
+    var leftLine = new VF.StaveConnector(staves.treble, staves.bass);
+    leftLine.setType(VF.StaveConnector.type.SINGLE_LEFT);
+    leftLine.setContext(ctx).draw();
+    var rightLine = new VF.StaveConnector(staves.treble, staves.bass);
+    rightLine.setType(VF.StaveConnector.type.SINGLE_RIGHT);
+    rightLine.setContext(ctx).draw();
+
+    ['treble', 'bass'].forEach(function (clef) {
+      var staffNotes = notes.filter(function (n) { return n.clef === clef; });
+      if (!staffNotes.length) return;
+
+      var keys = staffNotes.map(function (n) { return vexKey(n.midi, n.name, n.acc); });
+      var vexNote = new VF.StaveNote({ keys: keys, duration: 'q', clef: clef, autoStem: true });
+      staffNotes.forEach(function (n, idx) {
+        if (n.acc !== 0) {
+          vexNote.addModifier(new VF.Accidental(accType(n.acc)), idx);
+        }
+      });
+      // accent highlight for the lowest (bass) note of the chord, same as the note chips
+      var bassIdx = -1;
+      staffNotes.forEach(function (n, idx) { if (n.isBassNote) bassIdx = idx; });
+      if (bassIdx !== -1 && typeof vexNote.setKeyStyle === 'function') {
+        try { vexNote.setKeyStyle(bassIdx, { fillStyle: ACCENT, strokeStyle: ACCENT }); } catch (e) { /* optional */ }
+      }
+
+      var voice = new VF.Voice({ num_beats: 4, beat_value: 4 });
+      if (VF.Voice.Mode && VF.Voice.Mode.SOFT) voice.setMode(VF.Voice.Mode.SOFT);
+      // ghost notes before/after so the chord sits around the middle of the compact stave
+      voice.addTickables([new VF.GhostNote({ duration: 'h' }), vexNote, new VF.GhostNote({ duration: 'q' })]);
+      new VF.Formatter().joinVoices([voice]).format([voice], VF_W - 140);
+      voice.draw(ctx, staves[clef]);
+    });
+
+    var svg = host.querySelector('svg');
+    if (svg) {
+      // base compact viewBox, expanded automatically if very high/low notes (ledger lines) exceed the canvas
+      var vbX = 0, vbY = 0, vbW = VF_W, vbH = VF_H;
+      try {
+        var minY = 0, maxY = VF_H;
+        Array.prototype.forEach.call(host.querySelectorAll('.vf-notehead text'), function (t) {
+          var ty = parseFloat(t.getAttribute('y'));
+          if (!isNaN(ty)) {
+            minY = Math.min(minY, Math.floor(ty - 18));
+            maxY = Math.max(maxY, Math.ceil(ty + 12));
+          }
+        });
+        vbY = minY; vbH = maxY - minY;
+      } catch (e) { /* keep base viewBox */ }
+      svg.setAttribute('viewBox', vbX + ' ' + vbY + ' ' + vbW + ' ' + vbH);
+      svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+      svg.setAttribute('aria-label', aria);
+      svg.style.width = '100%';
+      svg.style.height = 'auto';
+      svg.style.display = 'block';
+      svg.style.margin = '0 auto';
+    }
+    Array.prototype.forEach.call(host.children, function (child) {
+      if (child !== svg) {
+        child.style.width = '100%';
+        child.style.maxWidth = '100%';
+      }
+    });
+    window.__staffRendered = true;
+    return true;
+  };
+
+  window.__staffReady = true;
+})();
+</script>
+</body>
+</html>

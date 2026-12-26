@@ -1,0 +1,755 @@
+{
+  "date": "2026-12-26T11:58:12.862Z",
+  "checks": [
+    {
+      "name": "桌面：?demo 载入 C6（C4 E4 G4 A4）",
+      "pass": true,
+      "detail": "C6"
+    },
+    {
+      "name": "桌面：C6 也可看作 Am7/C",
+      "pass": true,
+      "detail": "也可看作Am7/C"
+    },
+    {
+      "name": "详情行：C6 → 原位（根音 C），不含“共 N 个不同音”",
+      "pass": true,
+      "detail": "原位（根音 C）"
+    },
+    {
+      "name": "桌面：C6 按下的音芯片 C4 E4 G4 A4",
+      "pass": true,
+      "detail": "C4E4G4A4"
+    },
+    {
+      "name": "五线谱区域：只有干净谱表（无“五线谱”标题 / 无音符信息行 / 无空谱表提示）",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "五线谱：本地加载 VexFlow 5.12.0（vendor/vexflow.js）",
+      "pass": true,
+      "detail": "5.12.0"
+    },
+    {
+      "name": "五线谱：高音谱号 + 低音谱号共 2 个（VexFlow clef）",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "五线谱：大谱表 2 个谱表（VexFlow Stave）",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "五线谱：C6 画出 4 个符头（VexFlow notehead）",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "五线谱：C4/E4/G4/A4 全在高音谱表（低音谱表无音符）",
+      "pass": true,
+      "detail": "{\"treble\":4,\"bass\":0}"
+    },
+    {
+      "name": "五线谱：无临时升降号（notehead 无额外 accidental 字形）",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "五线谱：C6 中 C/E/G 同列、仅 A 二度错位（VexFlow displacementColumn 自动处理）",
+      "pass": true,
+      "detail": "147.1,147.1,147.1,169.2"
+    },
+    {
+      "name": "五线谱：C6 stem up（autoStem），高音谱表 1 根符干",
+      "pass": true,
+      "detail": "stemDir=1"
+    },
+    {
+      "name": "五线谱：C4 高音谱表下加一线（VexFlow 自动画加线）",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "五线谱：最低音 C4 符头蓝色高亮（#3f7fe8，与按下的音芯片一致）",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "布局：桌面和弦名与五线谱合并到同一卡片（五线谱在左，信息在右）",
+      "pass": true,
+      "detail": "{\"staffRight\":368,\"infoLeft\":394,\"nameLeft\":394}"
+    },
+    {
+      "name": "布局：五线谱约占卡片 1/4 宽度（18%–32%）",
+      "pass": true,
+      "detail": "0.239"
+    },
+    {
+      "name": "布局：紧凑五线谱宽度 160–340px",
+      "pass": true,
+      "detail": "273px"
+    },
+    {
+      "name": "布局：和弦名在右栏且未越出卡片",
+      "pass": true,
+      "detail": "394–1185"
+    },
+    {
+      "name": "桌面 1280：页面无横向溢出",
+      "pass": true,
+      "detail": "1280 / 1280"
+    },
+    {
+      "name": "顶部已移除「声音」按钮与「记谱」下拉",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "localStorage 不再写入 sound / spelling 偏好",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "页面不再含 AudioContext / playTone 代码",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "桌面：显示 no5 开关默认开",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "钢琴键盘：黑键均无音名文字标签",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "钢琴键盘：白键保留音名标签（C D E F G A B）",
+      "pass": true,
+      "detail": "C2,D,E,F,G,A,B"
+    },
+    {
+      "name": "零碎文案已删除：无副标题 / 无操作说明行 / 无页脚 / 无五线谱标题行 / 无「当前和弦」标签",
+      "pass": true,
+      "detail": "{\"subtitle\":false,\"hint\":false,\"footer\":false,\"heroStaffTitle\":false,\"chordLabel\":false,\"controls\":true,\"brand\":\"Chord Namer\"}"
+    },
+    {
+      "name": "品牌名与控件保留（连接 MIDI / 多选模式 / 显示 no5 / 清空 / 演示和弦）",
+      "pass": true,
+      "detail": "{\"controls\":true,\"brand\":\"Chord Namer\"}"
+    },
+    {
+      "name": "浅色主题：页面浅灰底 #f2f2f2、无背景渐变/光晕",
+      "pass": true,
+      "detail": "{\"bg\":\"rgb(242, 242, 242)\",\"img\":\"none\",\"after\":\"none\"}"
+    },
+    {
+      "name": "浅色主题：卡片白底 #fff + 浅灰边框 #d7d7d7 + 轻微阴影",
+      "pass": true,
+      "detail": "{\"bg\":\"rgb(255, 255, 255)\",\"border\":\"rgb(215, 215, 215)\",\"shadow\":\"rgba(0, 0, 0, 0.06) 0px 1px 2px 0px, rgba(0, 0, 0, 0.06) 0px 6px 16px 0px\"}"
+    },
+    {
+      "name": "浅色主题：和弦名纯黑、无渐变文字",
+      "pass": true,
+      "detail": "{\"color\":\"rgb(0, 0, 0)\",\"fill\":\"rgb(0, 0, 0)\",\"bgImage\":\"none\"}"
+    },
+    {
+      "name": "浅色主题：VexFlow 符干/加线为黑色",
+      "pass": true,
+      "detail": "rgb(0, 0, 0)"
+    },
+    {
+      "name": "浅色主题：黑键 #222、白键 #fff、按下白键浅蓝 #a9c7f5",
+      "pass": true,
+      "detail": "{\"black\":\"rgb(34, 34, 34)\",\"white\":\"rgb(255, 255, 255)\",\"down\":\"rgb(169, 199, 245)\"}"
+    },
+    {
+      "name": "浅色主题：chips — 也可看作白/浅灰底黑字，按下的音浅蓝底；checkbox 浅蓝 accent",
+      "pass": true,
+      "detail": "{\"alt\":\"rgb(247, 247, 247)\",\"note\":\"rgb(228, 239, 255)\",\"bass\":\"rgb(169, 199, 245)\",\"accent\":\"rgb(63, 127, 232)\"}"
+    },
+    {
+      "name": "MIDI 状态行：无初始占位（“正在检查…”已移除），仅在有消息时显示",
+      "pass": true,
+      "detail": "MIDI 不可用：未获得 MIDI 授权（浏览器提示中点了拒绝，或当前环境不允许"
+    },
+    {
+      "name": "排版：C6 → 根音 C 与 6 同基线同字号（6 归入 quality 基线组，无上标）",
+      "pass": true,
+      "detail": "{\"root\":{\"text\":\"C\",\"fontSize\":118,\"valign\":\"baseline\"},\"quality\":{\"text\":\"6\",\"fontSize\":118,\"valign\":\"baseline\"},\"tensions\":null,\"bass\":null}"
+    },
+    {
+      "name": "排版：Cmaj7(no5)/E 拆为 root C、quality maj7（基线同号）、tensions (no5)（小字上标）、bass /E（正常字号）",
+      "pass": true,
+      "detail": "{\"root\":{\"text\":\"C\",\"fontSize\":118,\"valign\":\"baseline\"},\"quality\":{\"text\":\"maj7\",\"fontSize\":118,\"valign\":\"baseline\"},\"tensions\":{\"text\":\"(no5)\",\"fontSize\":70.8,\"valign\":\"super\"},\"bass\":{\"text\":\"/E\",\"fontSize\":118,\"valign\":\"baseline\"}}"
+    },
+    {
+      "name": "详情行：Cmaj7(no5)/E → 第一转位（低音 E），不含“共 N 个不同音”",
+      "pass": true,
+      "detail": "第一转位（低音 E）"
+    },
+    {
+      "name": "排版：root / quality / bass 同字号同基线；仅 tensions 为约 0.6em 上标（super）",
+      "pass": true,
+      "detail": "{\"root\":118,\"q\":{\"text\":\"maj7\",\"fontSize\":118,\"valign\":\"baseline\"},\"t\":{\"text\":\"(no5)\",\"fontSize\":70.8,\"valign\":\"super\"},\"b\":{\"text\":\"/E\",\"fontSize\":118,\"valign\":\"baseline\"},\"ratio\":0.6}"
+    },
+    {
+      "name": "排版：桌面长名称 Cmaj7(no5)/E 不溢出右栏",
+      "pass": true,
+      "detail": "1185 <= 1185"
+    },
+    {
+      "name": "候选 chips 保持纯文本（无子元素）",
+      "pass": true,
+      "detail": "[0,0]"
+    },
+    {
+      "name": "排版：C7 → quality「7」基线同号（无上标）",
+      "pass": true,
+      "detail": "{\"root\":{\"text\":\"C\",\"fontSize\":118,\"valign\":\"baseline\"},\"quality\":{\"text\":\"7\",\"fontSize\":118,\"valign\":\"baseline\"},\"tensions\":null,\"bass\":null}"
+    },
+    {
+      "name": "排版：Cmaj7 → quality「maj7」基线同号（无上标）",
+      "pass": true,
+      "detail": "{\"root\":{\"text\":\"C\",\"fontSize\":118,\"valign\":\"baseline\"},\"quality\":{\"text\":\"maj7\",\"fontSize\":118,\"valign\":\"baseline\"},\"tensions\":null,\"bass\":null}"
+    },
+    {
+      "name": "排版：C7b9 → quality「7」基线同号 + tensions「b9」小字上标",
+      "pass": true,
+      "detail": "{\"root\":{\"text\":\"C\",\"fontSize\":118,\"valign\":\"baseline\"},\"quality\":{\"text\":\"7\",\"fontSize\":118,\"valign\":\"baseline\"},\"tensions\":{\"text\":\"b9\",\"fontSize\":70.8,\"valign\":\"super\"},\"bass\":null}"
+    },
+    {
+      "name": "排版：C7b9b13 → quality「7」基线同号 + tensions「b9b13」小字上标",
+      "pass": true,
+      "detail": "{\"root\":{\"text\":\"C\",\"fontSize\":118,\"valign\":\"baseline\"},\"quality\":{\"text\":\"7\",\"fontSize\":118,\"valign\":\"baseline\"},\"tensions\":{\"text\":\"b9b13\",\"fontSize\":70.8,\"valign\":\"super\"},\"bass\":null}"
+    },
+    {
+      "name": "排版：C9#11 → quality「9」基线同号 + tensions「#11」小字上标",
+      "pass": true,
+      "detail": "{\"root\":{\"text\":\"C\",\"fontSize\":118,\"valign\":\"baseline\"},\"quality\":{\"text\":\"9\",\"fontSize\":118,\"valign\":\"baseline\"},\"tensions\":{\"text\":\"#11\",\"fontSize\":70.8,\"valign\":\"super\"},\"bass\":null}"
+    },
+    {
+      "name": "排版：Cm7b5 → quality「m7」基线同号 + tensions「b5」小字上标",
+      "pass": true,
+      "detail": "{\"root\":{\"text\":\"C\",\"fontSize\":118,\"valign\":\"baseline\"},\"quality\":{\"text\":\"m7\",\"fontSize\":118,\"valign\":\"baseline\"},\"tensions\":{\"text\":\"b5\",\"fontSize\":70.8,\"valign\":\"super\"},\"bass\":null}"
+    },
+    {
+      "name": "排版：Cmaj7#11 → quality「maj7」基线同号 + tensions「#11」小字上标",
+      "pass": true,
+      "detail": "{\"root\":{\"text\":\"C\",\"fontSize\":118,\"valign\":\"baseline\"},\"quality\":{\"text\":\"maj7\",\"fontSize\":118,\"valign\":\"baseline\"},\"tensions\":{\"text\":\"#11\",\"fontSize\":70.8,\"valign\":\"super\"},\"bass\":null}"
+    },
+    {
+      "name": "排版：C6/9 → quality「6/9」基线同号（无上标）",
+      "pass": true,
+      "detail": "{\"root\":{\"text\":\"C\",\"fontSize\":118,\"valign\":\"baseline\"},\"quality\":{\"text\":\"6/9\",\"fontSize\":118,\"valign\":\"baseline\"},\"tensions\":null,\"bass\":null}"
+    },
+    {
+      "name": "排版：Cadd9 → quality「add9」基线同号（无上标）",
+      "pass": true,
+      "detail": "{\"root\":{\"text\":\"C\",\"fontSize\":118,\"valign\":\"baseline\"},\"quality\":{\"text\":\"add9\",\"fontSize\":118,\"valign\":\"baseline\"},\"tensions\":null,\"bass\":null}"
+    },
+    {
+      "name": "排版：Csus4 → quality「sus4」基线同号（无上标）",
+      "pass": true,
+      "detail": "{\"root\":{\"text\":\"C\",\"fontSize\":118,\"valign\":\"baseline\"},\"quality\":{\"text\":\"sus4\",\"fontSize\":118,\"valign\":\"baseline\"},\"tensions\":null,\"bass\":null}"
+    },
+    {
+      "name": "排版：Cdim7 → quality「dim7」基线同号（无上标）",
+      "pass": true,
+      "detail": "{\"root\":{\"text\":\"C\",\"fontSize\":118,\"valign\":\"baseline\"},\"quality\":{\"text\":\"dim7\",\"fontSize\":118,\"valign\":\"baseline\"},\"tensions\":null,\"bass\":null}"
+    },
+    {
+      "name": "两音 C–Bb → 主名 C–Bb，详情「小七度 · 暂不判定和弦性质」（无“转位”、无数量词、无“/”）",
+      "pass": true,
+      "detail": "{\"name\":\"C–Bb\",\"detail\":\"小七度 · 暂不判定和弦性质\",\"spans\":0}"
+    },
+    {
+      "name": "两音 G–C → 主名 G–C，详情强力和弦（G + C，纯四度），无“转位”/无“/”",
+      "pass": true,
+      "detail": "{\"name\":\"G–C\",\"detail\":\"强力和弦（G + C，纯四度）\",\"spans\":0}"
+    },
+    {
+      "name": "两音 C–G → 主名 C5，强力和弦（C + G，纯五度）",
+      "pass": true,
+      "detail": "{\"name\":\"C5\",\"detail\":\"强力和弦（C + G，纯五度）\",\"spans\":0}"
+    },
+    {
+      "name": "音阶 chips：C D E F G A B（主名仍 Cmaj13）→ C 伊奥尼亚 Ionian + C 大调音阶 / A 自然小调",
+      "pass": true,
+      "detail": "Cmaj13 / 音阶：C 伊奥尼亚 Ionian | 音阶：C 大调音阶 | 音阶：A 自然小调"
+    },
+    {
+      "name": "音阶 chips：低音 D 同七音 → 音阶：D 多利亚 Dorian + C 大调音阶 / A 自然小调",
+      "pass": true,
+      "detail": "音阶：D 多利亚 Dorian | 音阶：C 大调音阶 | 音阶：A 自然小调"
+    },
+    {
+      "name": "音阶 chips：低音 E → 音阶：E 弗里吉亚 Phrygian",
+      "pass": true,
+      "detail": "音阶：E 弗里吉亚 Phrygian | 音阶：C 大调音阶 | 音阶：A 自然小调"
+    },
+    {
+      "name": "音阶 chips：C D E G A → 音阶：C 大调五声音阶 + 音阶：A 小调五声音阶",
+      "pass": true,
+      "detail": "音阶：C 大调五声音阶 | 音阶：A 小调五声音阶"
+    },
+    {
+      "name": "音阶 chips：A C D E G → 音阶：A 小调五声音阶 + 音阶：C 大调五声音阶",
+      "pass": true,
+      "detail": "音阶：A 小调五声音阶 | 音阶：C 大调五声音阶"
+    },
+    {
+      "name": "音阶 chips：C D E F# G# A# → 音阶：C 全音音阶",
+      "pass": true,
+      "detail": "音阶：C 全音音阶"
+    },
+    {
+      "name": "音阶 chips：标准全-半 C D Eb F Gb Ab A B → 音阶：C 减音阶（全-半）",
+      "pass": true,
+      "detail": "音阶：C 减音阶（全-半）"
+    },
+    {
+      "name": "音阶 chips：非标准集合 C D Eb F G Ab A B（旧笔误）不报音阶",
+      "pass": true,
+      "detail": "也可看作CmM11G11/C"
+    },
+    {
+      "name": "音阶 chips：12 个半音 → 音阶：C 半音阶",
+      "pass": true,
+      "detail": "音阶：C 半音阶"
+    },
+    {
+      "name": "音阶 chips：C Alt 变化音阶（1 b2 b3 b4 b5 b6 b7）",
+      "pass": true,
+      "detail": "音阶：C Alt 变化音阶 | 音阶：C# 旋律小调"
+    },
+    {
+      "name": "音阶 chips：D Dorian b2（旋律小调第二调式）+ 别名 C 旋律小调",
+      "pass": true,
+      "detail": "音阶：D Dorian b2 | 音阶：C 旋律小调"
+    },
+    {
+      "name": "音阶 chips：C 小调布鲁斯音阶 + 别名 Eb 大调布鲁斯音阶",
+      "pass": true,
+      "detail": "音阶：C 小调布鲁斯音阶 | 音阶：Eb 大调布鲁斯音阶"
+    },
+    {
+      "name": "音阶 chips：C 大调布鲁斯音阶 + 别名 A 小调布鲁斯音阶",
+      "pass": true,
+      "detail": "音阶：C 大调布鲁斯音阶 | 音阶：A 小调布鲁斯音阶"
+    },
+    {
+      "name": "音阶 chips：G 弗里吉亚属 Phrygian dominant + 别名 C 和声小调",
+      "pass": true,
+      "detail": "音阶：G 弗里吉亚属 Phrygian dominant | 音阶：C 和声小调"
+    },
+    {
+      "name": "音阶 chips：普通和弦 C E G 不出现任何音阶 chip",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "鼠标单击 C3 → 显示 C（单音）",
+      "pass": true,
+      "detail": "C"
+    },
+    {
+      "name": "详情行：单音描述不显示数量（无“共 N 个不同音”）",
+      "pass": true,
+      "detail": "单音 · 再按一个音开始识别"
+    },
+    {
+      "name": "Ctrl+点击 C E G Bb D → 显示 C9",
+      "pass": true,
+      "detail": "C9"
+    },
+    {
+      "name": "5 个琴键高亮",
+      "pass": true,
+      "detail": "5"
+    },
+    {
+      "name": "按下的音列表显示 C3 E3 G3 Bb3 D4",
+      "pass": true,
+      "detail": "C3E3G3Bb3D4"
+    },
+    {
+      "name": "Shift+点击 D4 取消该音 → C7",
+      "pass": true,
+      "detail": "C7"
+    },
+    {
+      "name": "普通点击 E4 清空旧和弦只留单音",
+      "pass": true,
+      "detail": "E / 1"
+    },
+    {
+      "name": "模拟 MIDI Note On C4 E4 G4 → C",
+      "pass": true,
+      "detail": "C"
+    },
+    {
+      "name": "MIDI 同时按住 3 个音",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "模拟 MIDI Note Off E4 → 剩 C+G 显示 C5",
+      "pass": true,
+      "detail": "C5"
+    },
+    {
+      "name": "MIDI All Notes Off → 清空（和弦显示为空）",
+      "pass": true,
+      "detail": "\"\""
+    },
+    {
+      "name": "延音踏板：CC64=63（<64）算松踏板",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "延音踏板：CC64=64（>=64）算踩下踏板",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "延音踏板：踩踏板时按下 C4/E4/G4 → 显示 C",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "延音踏板：踩着踏板松开 C4/E4/G4 → 仍显示 C、3 键仍高亮、音进入 sustained",
+      "pass": true,
+      "detail": "{\"chord\":\"C\",\"held\":[],\"sustained\":[60,64,67],\"sustainOn\":true,\"down\":3}"
+    },
+    {
+      "name": "延音踏板：松开踏板（CC64=0）→ sustained 清空、和弦变为空",
+      "pass": true,
+      "detail": "{\"chord\":\"\",\"held\":[],\"sustained\":[],\"sustainOn\":false,\"down\":0}"
+    },
+    {
+      "name": "延音踏板：踩踏板后新按的 D4 松开也保留 → Cadd9",
+      "pass": true,
+      "detail": "{\"chord\":\"Cadd9\",\"held\":[],\"sustained\":[60,62,64,67],\"sustainOn\":true,\"down\":4}"
+    },
+    {
+      "name": "延音踏板：重新按下 C4 会从 sustained 移到 held",
+      "pass": true,
+      "detail": "{\"chord\":\"Cadd9\",\"held\":[60],\"sustained\":[62,64,67],\"sustainOn\":true,\"down\":4}"
+    },
+    {
+      "name": "延音踏板：松踏板后仍按着的 C4 保留 → 和弦变为 C（单音）",
+      "pass": true,
+      "detail": "{\"chord\":\"C\",\"held\":[60],\"sustained\":[],\"sustainOn\":false,\"down\":1}"
+    },
+    {
+      "name": "延音踏板：CC123 All Notes Off 同时清空 held 与 sustained（空状态）",
+      "pass": true,
+      "detail": "{\"chord\":\"\",\"held\":[],\"sustained\":[],\"sustainOn\":true,\"down\":0}"
+    },
+    {
+      "name": "延音踏板：连续两次踩踏板（先松再踩）→ C → 空 → F → 空",
+      "pass": true,
+      "detail": "C →  → F → "
+    },
+    {
+      "name": "自动记谱：Bb7b9（不是 A#7b9）",
+      "pass": true,
+      "detail": "Bb7b9"
+    },
+    {
+      "name": "按下的音芯片按 Bb7b9 拼写：Bb3 D4 F4 Ab4 Cb5",
+      "pass": true,
+      "detail": "Bb3D4F4Ab4Cb5"
+    },
+    {
+      "name": "钢琴键盘：Bb7b9 时黑键仍无音名标签",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "常用根音优先：Bb7#9 → Bb7#9（不是 A#7#9）",
+      "pass": true,
+      "detail": "Bb7#9"
+    },
+    {
+      "name": "Bb7#9 芯片拼写：Bb3 D4 F4 Ab4 C#5",
+      "pass": true,
+      "detail": "Bb3D4F4Ab4C#5"
+    },
+    {
+      "name": "Bb7#9 也可看作 Bb7alt",
+      "pass": true,
+      "detail": "也可看作Bb7alt"
+    },
+    {
+      "name": "钢琴键盘：Bb7#9 时黑键仍无音名标签",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "五线谱：Bb7#9 → 5 符头（低音 1 + 高音 4）、3 个临时升降号（VexFlow）",
+      "pass": true,
+      "detail": "{\"dom\":{\"heads\":5,\"textGlyphs\":8,\"stems\":2,\"staveNotes\":2,\"tealHeads\":1},\"bass\":1,\"treble\":4,\"accs\":3}"
+    },
+    {
+      "name": "五线谱：Bb7#9 高音谱表无二度全同列；跨谱表每谱表各 1 根符干（共 2 根）",
+      "pass": true,
+      "detail": "147.1,147.1,147.1,147.1 / staveNotes=2 stems=2"
+    },
+    {
+      "name": "五线谱：Bb7#9 低音 Bb3 青色高亮且低音谱表符干向下（stem down）",
+      "pass": true,
+      "detail": "teal=1 bassStemDir=-1"
+    },
+    {
+      "name": "自动记谱：C#7#9（不是 Db7#9）",
+      "pass": true,
+      "detail": "C#7#9"
+    },
+    {
+      "name": "按下的音芯片按 C#7#9 拼写：C#3 E#3 G#3 B3 E4",
+      "pass": true,
+      "detail": "C#3E#3G#3B3E4"
+    },
+    {
+      "name": "钢琴键盘：C#7#9 时黑键仍无音名标签",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "C#7#9 也可看作 C#7alt",
+      "pass": true,
+      "detail": "也可看作C#7alt"
+    },
+    {
+      "name": "Cmaj7 也可看作 CΔ7 / CM7",
+      "pass": true,
+      "detail": "也可看作CΔ7CM7"
+    },
+    {
+      "name": "Cm7b5 也可看作 Cø7",
+      "pass": true,
+      "detail": "也可看作Cø7Ebm6/C"
+    },
+    {
+      "name": "Cdim7 也可看作 C°7",
+      "pass": true,
+      "detail": "也可看作C°7Adim7/CEbdim7/CF#dim7/C"
+    },
+    {
+      "name": "C6/9 也可看作 C69",
+      "pass": true,
+      "detail": "也可看作C69音阶：C 大调五声音阶音阶：A 小调五声音阶"
+    },
+    {
+      "name": "C6 也可看作 Am7/C",
+      "pass": true,
+      "detail": "也可看作Am7/C"
+    },
+    {
+      "name": "C7b9b13 也可看作 C7alt",
+      "pass": true,
+      "detail": "也可看作C7alt"
+    },
+    {
+      "name": "C7b5b9 也可看作 C7alt",
+      "pass": true,
+      "detail": "也可看作C7altF#7#11/CF#7/C"
+    },
+    {
+      "name": "C7b9（单一变化音）不列 C7alt",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "no5 开：C E B → Cmaj7(no5)",
+      "pass": true,
+      "detail": "Cmaj7(no5)"
+    },
+    {
+      "name": "no5 开：备选名带 (no5)",
+      "pass": true,
+      "detail": "也可看作CΔ7(no5)CM7(no5)"
+    },
+    {
+      "name": "关闭 no5：C E B → Cmaj7（无 (no5)）",
+      "pass": true,
+      "detail": "Cmaj7"
+    },
+    {
+      "name": "关闭 no5：备选名也不带 (no5)",
+      "pass": true,
+      "detail": "也可看作CΔ7CM7"
+    },
+    {
+      "name": "重新打开 no5：恢复 Cmaj7(no5)",
+      "pass": true,
+      "detail": "Cmaj7(no5)"
+    },
+    {
+      "name": "五线谱：C4/E4/G4 都在高音谱表，C4 有加线（VexFlow）",
+      "pass": true,
+      "detail": "{\"counts\":{\"heads\":3,\"stems\":1,\"clefs\":2,\"staves\":2,\"staveNotes\":1,\"ledgerPaths\":1,\"textGlyphs\":3},\"clef\":\"treble\"}"
+    },
+    {
+      "name": "五线谱：C4/E4/G4 三音同列、1 根符干（VexFlow）",
+      "pass": true,
+      "detail": "147.1,147.1,147.1"
+    },
+    {
+      "name": "五线谱：C2 在低音谱表、画出加线（VexFlow ledger paths ≥ 2）",
+      "pass": true,
+      "detail": "{\"counts\":{\"heads\":3,\"stems\":1,\"clefs\":2,\"staves\":2,\"staveNotes\":1,\"ledgerPaths\":2,\"textGlyphs\":3},\"notes\":[\"C2:bass\",\"G2:bass\",\"C3:bass\"]}"
+    },
+    {
+      "name": "五线谱：极低音 C2 不被裁切（viewBox 自动扩展容纳加线）",
+      "pass": true,
+      "detail": "{\"vb\":[0,0,300,216],\"ys\":[204,184,169]}"
+    },
+    {
+      "name": "五线谱：C#7#9 的 E#3 在低音谱表、升号（spelled E#）",
+      "pass": true,
+      "detail": "{\"midi\":53,\"name\":\"E#\",\"label\":\"E#3\",\"acc\":1,\"clef\":\"bass\",\"isBassNote\":false}"
+    },
+    {
+      "name": "五线谱：C#7#9 拼写标签为 C#3 · E#3 · G#3 · B3 · E4（供内部/调试）",
+      "pass": true,
+      "detail": "C#3 E#3 G#3 B3 E4"
+    },
+    {
+      "name": "五线谱：C#7#9 跨谱表分符干（2 根）且含 ≥2 个升降号字形",
+      "pass": true,
+      "detail": "{\"heads\":5,\"stems\":2,\"clefs\":2,\"staves\":2,\"staveNotes\":2,\"ledgerPaths\":0,\"textGlyphs\":8}"
+    },
+    {
+      "name": "五线谱二度：C4+D4 → 低音 C 在左、高音 D 偏右（VexFlow 自动错位）",
+      "pass": true,
+      "detail": "147.1,169.2"
+    },
+    {
+      "name": "五线谱：C4+D4 共用 1 根符干且 stem up",
+      "pass": true,
+      "detail": "stemDir=1"
+    },
+    {
+      "name": "五线谱连续二度：C4+D4+E4 → C/E 同列、D 偏右（交替）",
+      "pass": true,
+      "detail": "147.1,169.2,147.1"
+    },
+    {
+      "name": "五线谱：C4+D4+E4 只有 1 根符干",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "五线谱：C4+D4+G4 → C/G 同列、仅 D 偏右（G 不被带偏）",
+      "pass": true,
+      "detail": "147.1,169.2,147.1"
+    },
+    {
+      "name": "五线谱：C4+E4+G4+A4 → C/E/G 同列、仅 A 偏右，stem up",
+      "pass": true,
+      "detail": "147.1,147.1,147.1,169.2 / stemDir=1"
+    },
+    {
+      "name": "五线谱：C3+E3+G3+A3（低八度，低音谱表）→ 3 音同列 + 1 音错位，stem down",
+      "pass": true,
+      "detail": "147.7,147.7,125.6,147.7 / stemDir=-1"
+    },
+    {
+      "name": "五线谱：C4+E4+G4（仅三度）三音同列、stem up、1 根符干",
+      "pass": true,
+      "detail": "147.1,147.1,147.1"
+    },
+    {
+      "name": "五线谱：跨谱表 B3+C4 → 低音谱表 B3、高音谱表 C4，各 1 根符干（标准钢琴写法）",
+      "pass": true,
+      "detail": "{\"bass\":1,\"treble\":1,\"stems\":2}"
+    },
+    {
+      "name": "五线谱：A3+C4+G4 → 低音谱表 A3，高音谱表 C4/G4 同列（无二度错位）",
+      "pass": true,
+      "detail": "{\"bass\":1,\"treble\":\"147.1,147.1\"}"
+    },
+    {
+      "name": "空谱表：VexFlow 画出 2 谱表 + 2 谱号，无符头/符干/加线",
+      "pass": true,
+      "detail": "{\"heads\":0,\"stems\":0,\"clefs\":2,\"staves\":2,\"staveNotes\":0,\"ledgerPaths\":0,\"textGlyphs\":0}"
+    },
+    {
+      "name": "空状态：和弦区完全不显示占位/提示（无 —、无提示句、无按下的音占位、无标签）",
+      "pass": true,
+      "detail": "{\"name\":\"\",\"detail\":\"\",\"notesCount\":0,\"altsCount\":0,\"labelExists\":false,\"notesLabelVisible\":false,\"heroEmpty\":true,\"staffText\":\"\"}"
+    },
+    {
+      "name": "空状态：五线谱区域无额外文字（仅谱表本身）",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "空状态布局不跳动：空状态与按出和弦后 hero-card 高度一致（±2px）",
+      "pass": true,
+      "detail": "empty=281.1 chord=281.1"
+    },
+    {
+      "name": "自测按钮与自测面板已移除（#testBtn / #testPanel / .test-panel 不存在）",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "手机 380：长名称显示 Cmaj7(no5)",
+      "pass": true,
+      "detail": "Cmaj7(no5)"
+    },
+    {
+      "name": "手机 380：Cmaj7(no5) 排版为 根音 C + maj7 基线同号 + (no5) 小字上标",
+      "pass": true,
+      "detail": "{\"text\":\"Cmaj7(no5)\",\"root\":\"C\",\"quality\":\"maj7\",\"tensions\":\"(no5)\",\"rootSize\":53.13,\"qSize\":53.13,\"tSize\":31.878}"
+    },
+    {
+      "name": "手机 380：页面无横向溢出",
+      "pass": true,
+      "detail": "380 / 380"
+    },
+    {
+      "name": "手机 380：和弦名未超出视口",
+      "pass": true,
+      "detail": "{\"w\":322,\"h\":56,\"right\":351}"
+    },
+    {
+      "name": "手机 380：VexFlow 五线谱可见、3 个符头 + 2 个谱号 + 2 谱表 + 1 根符干",
+      "pass": true,
+      "detail": "{\"noteheads\":3,\"clefs\":2,\"stems\":1,\"staves\":2,\"w\":322,\"h\":228}"
+    },
+    {
+      "name": "手机 380：和弦信息在上、五线谱在下（同卡片上下堆叠，不溢出）",
+      "pass": true,
+      "detail": "{\"infoBottom\":386,\"staffTop\":394,\"cardRight\":368}"
+    },
+    {
+      "name": "手机 380：琴键可横向滚动并自动定位到中央 C",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "手机 380：多选模式下点 3 个键 → C",
+      "pass": true,
+      "detail": "C"
+    },
+    {
+      "name": "手机 380：空状态完全留白（无 —/无提示），无溢出",
+      "pass": true,
+      "detail": "{\"name\":\"\",\"detail\":\"\",\"notesCount\":0,\"labelExists\":false,\"notesLabelVisible\":false,\"staffText\":\"\",\"scrollW\":380,\"innerW\":380,\"cardH\":435.84375}"
+    },
+    {
+      "name": "手机 380：空状态布局不跳动（空/按和弦后卡片高度差 ≤ 2px）",
+      "pass": true,
+      "detail": "empty=435.8 chord=435.8"
+    }
+  ]
+}
